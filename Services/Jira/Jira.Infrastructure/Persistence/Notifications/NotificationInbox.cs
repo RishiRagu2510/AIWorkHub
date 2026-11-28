@@ -11,7 +11,7 @@ public sealed class NotificationInbox(JiraDbContext db, JiraResourceScope scope,
     {
         var issues = scope.Issues(context.TenantId);
         return db.Notifications.Where(n => context.IsAuthenticated && n.TenantId == context.TenantId &&
-            n.RecipientUserId == context.UserId && (n.TimesheetPeriodId == null && issues.Any(i => i.Id == n.IssueId) || n.TimesheetPeriodId != null && db.TimesheetPeriods.Any(p=>p.Id==n.TimesheetPeriodId && p.TenantId==context.TenantId &&
+            n.RecipientUserId == context.UserId && (n.TimesheetPeriodId == null && (n.IssueId == 0 || issues.Any(i => i.Id == n.IssueId)) || n.TimesheetPeriodId != null && db.TimesheetPeriods.Any(p=>p.Id==n.TimesheetPeriodId && p.TenantId==context.TenantId &&
               (p.UserId==context.UserId || canReview && !db.WorkLogs.Any(w=>w.PeriodId==p.Id&&!issues.Any(i=>i.Id==w.IssueId))))));
     }
     public async Task<NotificationPage> ListAsync(int page, int pageSize, bool unreadOnly, CancellationToken ct, bool canReview = false)
@@ -27,7 +27,20 @@ public sealed class NotificationInbox(JiraDbContext db, JiraResourceScope scope,
             join period in db.TimesheetPeriods on n.TimesheetPeriodId equals (long?)period.Id into periodGroup
             from p in periodGroup.DefaultIfEmpty()
             orderby n.CreatedAt descending, n.Id descending
-            select new NotificationDto(n.Id, n.Kind, n.IssueId, i == null ? "Timesheet" : i.IssueKey, i == null ? p.Status : i.Summary, n.ActorUserId, n.CreatedAt, n.ReadAt,n.TimesheetPeriodId,n.Reason,p == null ? null : p.PeriodStart,p == null ? null : p.UserId, i == null ? null : i.StatusCode))
+            select new NotificationDto(
+                n.Id,
+                n.Kind,
+                n.IssueId,
+                i != null ? i.IssueKey : (n.TimesheetPeriodId != null ? "Timesheet" : (n.Kind.StartsWith("ABSENCE") ? "Leave / Absence" : "Employee")),
+                i != null ? i.Summary : (n.TimesheetPeriodId != null ? (p == null ? "Timesheet" : p.Status) : (n.Reason ?? n.Kind)),
+                n.ActorUserId,
+                n.CreatedAt,
+                n.ReadAt,
+                n.TimesheetPeriodId,
+                n.Reason,
+                p == null ? null : p.PeriodStart,
+                p == null ? null : p.UserId,
+                i == null ? null : i.StatusCode))
             .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
         return new(items, page, pageSize, count, (int)Math.Ceiling(count / (double)pageSize));
     }

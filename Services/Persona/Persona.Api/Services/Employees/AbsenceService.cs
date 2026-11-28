@@ -188,8 +188,21 @@ public sealed class AbsenceService(
                 .SqlQuery<long>(
                     $"INSERT INTO employee_absence_requests(tenant_id,employee_id,kind,start_date,end_date,days,reason) VALUES({actor.TenantId},{me.Id},{input.Kind},{input.StartDate},{input.EndDate},{days},{input.Reason.Trim()}) RETURNING id AS \"Value\"")
                 .AsAsyncEnumerable().SingleAsync(t);
+            var mgr = me.ManagerEmployeeId.HasValue
+                ? await access.Query.FirstOrDefaultAsync(e => e.Id == me.ManagerEmployeeId.Value && e.EmploymentStatus == "ACTIVE", t)
+                : null;
             await events.Write(me, "ABSENCE_REQUESTED", null,
-                new { requestId = id, input.Kind, input.StartDate, input.EndDate, days }, t);
+                new {
+                    requestId = id,
+                    input.Kind,
+                    input.StartDate,
+                    input.EndDate,
+                    days,
+                    reason = input.Reason.Trim(),
+                    employeeUserId = me.UserId,
+                    employeeName = $"{me.FirstName} {me.LastName}".Trim(),
+                    managerUserId = mgr?.UserId
+                }, t);
         }, ct);
         return await Request(id, ct);
     }
@@ -238,7 +251,15 @@ public sealed class AbsenceService(
                 $"UPDATE employee_absence_requests SET status={status},decision_note={input.Note},decided_by={actor.UserId},updated_at=now(),version=version+1 WHERE tenant_id={actor.TenantId} AND id={id}",
                 t);
             await events.Write(employee, "ABSENCE_" + status, new { requestId = id, row.Status },
-                new { requestId = id, status }, t);
+                new {
+                    requestId = id,
+                    status,
+                    decisionNote = input.Note,
+                    employeeUserId = employee.UserId,
+                    employeeName = $"{employee.FirstName} {employee.LastName}".Trim(),
+                    kind = row.Kind,
+                    days = row.Days
+                }, t);
         }, ct);
         return await Request(id, ct);
     }

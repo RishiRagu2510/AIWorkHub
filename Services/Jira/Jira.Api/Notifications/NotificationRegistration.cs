@@ -8,6 +8,7 @@ public static class NotificationRegistration
     {
         services.AddScoped<INotificationWriter, NotificationWriter>();
         services.AddScoped<NotificationInbox>();
+        services.AddHostedService<EmployeeNotificationConsumer>();
         services.AddSignalR(options => options.MaximumParallelInvocationsPerClient = 1);
         services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
         {
