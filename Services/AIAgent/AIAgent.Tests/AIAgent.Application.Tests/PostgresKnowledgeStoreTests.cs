@@ -35,10 +35,10 @@ public sealed class KnowledgeDatabase : IAsyncLifetime
     {
         for (var dir = from; dir is not null; dir = dir.Parent)
         {
-            var candidate = Path.Combine(dir.FullName, "Services", "AIAgent", "Database", "postgres");
+            var candidate = Path.Combine(dir.FullName, "db-changes", "aiagent-service");
             if (Directory.Exists(candidate)) return candidate;
         }
-        throw new DirectoryNotFoundException("Services/AIAgent/Database/postgres was not found above the test folder.");
+        throw new DirectoryNotFoundException("db-changes/aiagent-service was not found above the test folder.");
     }
 }
 

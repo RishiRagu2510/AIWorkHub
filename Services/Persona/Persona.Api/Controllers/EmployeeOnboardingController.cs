@@ -10,7 +10,7 @@ namespace Persona.Api.Controllers;
 [RequirePortal("employee")]
 [ApiController]
 [Route("api/employees/onboarding")]
-[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "TALENT_ACQUISITION")]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "TALENT_ACQUISITION,ADMIN,COMPANY_ADMIN,HR,HUMAN_RESOURCE")]
 [EmployeeErrors]
 public sealed class EmployeeOnboardingController(EmployeeOnboardingService onboarding) : ControllerBase
 {

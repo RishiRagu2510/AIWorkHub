@@ -3,7 +3,7 @@
 from pathlib import Path
 import argparse,json,os,re,secrets,signal,subprocess,sys,time,xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
-COMPOSE=ROOT/'Infrastructure/docker/docker-compose.yml'
+COMPOSE=ROOT/'docker-compose.yml'
 DATABASES=['identity_tenant','jira','audit','notification','rag']
 SERVICES=[('IdentityTenant',5233,ROOT/'Services/IdentityTenant/IdentityTenant.Api/IdentityTenant.Api.csproj'),('Jira',5148,ROOT/'Services/Jira/Jira.Api/Jira.Api.csproj'),('Audit',5067,ROOT/'Services/Audit/Audit.Api/Audit.Api.csproj'),('Gateway',5204,ROOT/'Gateway/ApiGateway/ApiGateway.csproj')]
 def run(args,**kwargs):return subprocess.run(args,check=True,**kwargs)
@@ -43,7 +43,7 @@ def main():
  else:raise RuntimeError('Backend writers did not stop; data was not reset.')
  print('Backend writers stopped. Clearing dedicated local Docker data.',flush=True)
  run(compose+['down','--volumes'])
- run(compose+['up','-d','--wait','--wait-timeout','240'])
+ run(compose+['up','-d','--wait','--wait-timeout','240','postgres','mongodb','redis','kafka','minio'])
  run([sys.executable,str(ROOT/'Scripts/database/apply.py'),'--apply'])
  bootstrap=(ROOT/'Infrastructure/database/postgres/setup/grid_dynamics.sql').read_text()
  sql('identity_tenant_db','\\set google_client_id '+client+'\n'+bootstrap)

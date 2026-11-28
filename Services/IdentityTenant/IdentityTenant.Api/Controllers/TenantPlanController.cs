@@ -11,7 +11,8 @@ public sealed class TenantPlanController(
     ITenantContext actor,
     ILogger<TenantPlanController> logger) : ControllerBase
 {
-    private bool IsAdmin => actor.Roles.Any(r => string.Equals(r, "ADMIN", StringComparison.OrdinalIgnoreCase));
+    private bool IsOwner => actor.Roles.Any(r => string.Equals(r, "OWNER", StringComparison.OrdinalIgnoreCase));
+    private bool IsAdmin => IsOwner || actor.Roles.Any(r => string.Equals(r, "ADMIN", StringComparison.OrdinalIgnoreCase));
 
     private object Present(AccessRequest r)
     {
@@ -30,7 +31,8 @@ public sealed class TenantPlanController(
         {
             portals = plan.Portals.Select(p => new { id = p.Id, included = p.Included }),
             features = plan.Features.Select(f => new { id = f.Id, included = f.Included, requires = f.Requires }),
-            isAdmin = plan.IsAdmin,
+            isAdmin = IsAdmin,
+            isOwner = IsAdmin,
             requests = plan.Requests.Select(Present)
         });
     }
@@ -40,6 +42,9 @@ public sealed class TenantPlanController(
     public async Task<IActionResult> Cancel(string requestId, CancellationToken ct)
     {
         if (!actor.IsAuthenticated) return Unauthorized();
+        if (!IsAdmin)
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = "Only an organization administrator can cancel plan requests.", code = "ADMIN_ONLY" });
+
         var cancelled = await plans.CancelRequestAsync(actor.TenantId, actor.UserId, IsAdmin, requestId, ct);
         if (cancelled is null) return NotFound(new { error = "Request not found." });
 
@@ -52,6 +57,9 @@ public sealed class TenantPlanController(
     public async Task<IActionResult> Request([FromBody] AccessRequestInput? input, CancellationToken ct)
     {
         if (!actor.IsAuthenticated) return Unauthorized();
+        if (!IsAdmin)
+            return StatusCode(StatusCodes.Status403Forbidden, new { error = "Only an organization administrator can request plan changes or upgrades.", code = "ADMIN_ONLY" });
+
         var result = await plans.RequestAsync(actor.TenantId, actor.UserId, IsAdmin,
             input is null ? null : new PlanChangeInput(input.Portal, input.Feature, input.Note, input.Action), ct);
 

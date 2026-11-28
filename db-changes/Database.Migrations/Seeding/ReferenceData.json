@@ -1,0 +1,984 @@
+{
+  "Permissions": [
+    {
+      "code": "AI_EXECUTE",
+      "name": "Execute AI Actions",
+      "description": "Execute AI actions"
+    },
+    {
+      "code": "AI_USE",
+      "name": "Use AI",
+      "description": "Execute allowed AI operations"
+    },
+    {
+      "code": "AUDIT_VIEW",
+      "name": "View Audit Logs",
+      "description": "View audit records"
+    },
+    {
+      "code": "AUTOMATION_MANAGE",
+      "name": "Manage Automations",
+      "description": "Manage automation rules"
+    },
+    {
+      "code": "AUTOMATION_VIEW",
+      "name": "View Automations",
+      "description": "View automation rules"
+    },
+    {
+      "code": "BUG_FIX_APPROVE",
+      "name": "Approve Bug Fix",
+      "description": "Approve autonomous bug fixes"
+    },
+    {
+      "code": "BUG_FIX_EXECUTE",
+      "name": "Execute Bug Fix",
+      "description": "Execute autonomous bug fixes"
+    },
+    {
+      "code": "BUG_FIX_VIEW",
+      "name": "View Bug Fix Jobs",
+      "description": "View autonomous bug fix jobs"
+    },
+    {
+      "code": "CHANGE_MANAGE",
+      "name": "Manage Changes",
+      "description": "Manage changes"
+    },
+    {
+      "code": "DOCUMENT_CREATE",
+      "name": "Create Documents",
+      "description": "Create documentation"
+    },
+    {
+      "code": "DOCUMENT_DELETE",
+      "name": "Delete Documents",
+      "description": "Delete documentation"
+    },
+    {
+      "code": "DOCUMENT_MANAGE",
+      "name": "Manage Documentation",
+      "description": "Manage documentation configuration"
+    },
+    {
+      "code": "DOCUMENT_UPDATE",
+      "name": "Update Documents",
+      "description": "Update documentation"
+    },
+    {
+      "code": "DOCUMENT_VIEW",
+      "name": "View Documents",
+      "description": "View documentation"
+    },
+    {
+      "code": "EMPLOYEE_CREATE",
+      "name": "Employee Create",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_DELETE",
+      "name": "Employee Delete",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_MANAGE_ORG",
+      "name": "Employee Manage Org",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_UPDATE",
+      "name": "Employee Update",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_UPDATE_SELF",
+      "name": "Employee Update Self",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_VIEW",
+      "name": "Employee View",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_VIEW_SENSITIVE",
+      "name": "Employee View Sensitive",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "EMPLOYEE_VIEW_TEAM",
+      "name": "Employee View Team",
+      "description": "Employee module permission"
+    },
+    {
+      "code": "GITHUB_READ",
+      "name": "Read GitHub",
+      "description": "Read GitHub data"
+    },
+    {
+      "code": "GITHUB_UPDATE",
+      "name": "Upate GitHub",
+      "description": "Update GitHub data"
+    },
+    {
+      "code": "GITHUB_WRITE",
+      "name": "Write GitHub",
+      "description": "Perform allowed GitHub write operations"
+    },
+    {
+      "code": "INCIDENT_CREATE",
+      "name": "Create Incidents",
+      "description": "Create incidents"
+    },
+    {
+      "code": "INCIDENT_RESOLVE",
+      "name": "Resolve Incidents",
+      "description": "Resolve incidents"
+    },
+    {
+      "code": "INCIDENT_UPDATE",
+      "name": "Update Incidents",
+      "description": "Update incidents"
+    },
+    {
+      "code": "INCIDENT_VIEW",
+      "name": "View Incidents",
+      "description": "View incidents"
+    },
+    {
+      "code": "ISSUE_ASSIGN",
+      "name": "Assign Issues",
+      "description": "Assign issues"
+    },
+    {
+      "code": "ISSUE_COMMENT_CREATE",
+      "name": "Create Issue Comments",
+      "description": "Create issue comments"
+    },
+    {
+      "code": "ISSUE_CREATE",
+      "name": "Create Issues",
+      "description": "Create issues"
+    },
+    {
+      "code": "ISSUE_DELETE",
+      "name": "Delete Issues",
+      "description": "Delete issues"
+    },
+    {
+      "code": "ISSUE_TRANSITION",
+      "name": "Transition Issues",
+      "description": "Move issues through workflows"
+    },
+    {
+      "code": "ISSUE_UPDATE",
+      "name": "Update Issues",
+      "description": "Update issues"
+    },
+    {
+      "code": "ISSUE_VIEW",
+      "name": "View Issues",
+      "description": "View issues"
+    },
+    {
+      "code": "PERMISSION_MANAGE",
+      "name": "Manage Permissions",
+      "description": "Manage permissions"
+    },
+    {
+      "code": "PERMISSION_VIEW",
+      "name": "View Permissions",
+      "description": "View permissions"
+    },
+    {
+      "code": "POLICY_MANAGE",
+      "name": "Manage Policies",
+      "description": "Manage guardrail policies"
+    },
+    {
+      "code": "POLICY_VIEW",
+      "name": "View Policies",
+      "description": "View guardrail policies"
+    },
+    {
+      "code": "PR_APPROVE",
+      "name": "Approve Pull Requests",
+      "description": "Approve pull requests"
+    },
+    {
+      "code": "PR_CREATE",
+      "name": "Create Pull Requests",
+      "description": "Create pull requests"
+    },
+    {
+      "code": "PROJECT_CREATE",
+      "name": "Create Projects",
+      "description": "Create projects"
+    },
+    {
+      "code": "PROJECT_DELETE",
+      "name": "Delete Projects",
+      "description": "Delete projects"
+    },
+    {
+      "code": "PROJECT_MANAGE",
+      "name": "Manage Projects",
+      "description": "Manage project configuration"
+    },
+    {
+      "code": "PROJECT_UPDATE",
+      "name": "Update Projects",
+      "description": "Update projects"
+    },
+    {
+      "code": "PROJECT_VIEW",
+      "name": "View Projects",
+      "description": "View projects"
+    },
+    {
+      "code": "PR_UPDATE",
+      "name": "Update Pull Requests",
+      "description": "Update pull requests"
+    },
+    {
+      "code": "PR_VIEW",
+      "name": "View Pull Requests",
+      "description": "View pull requests"
+    },
+    {
+      "code": "RAG_MANAGE",
+      "name": "Manage RAG",
+      "description": "Manage RAG configuration"
+    },
+    {
+      "code": "RAG_VIEW",
+      "name": "View RAG",
+      "description": "Use RAG capabilities"
+    },
+    {
+      "code": "REPOSITORY_MANAGE",
+      "name": "Manage Repositories",
+      "description": "Manage repository configuration"
+    },
+    {
+      "code": "ROLE_MANAGE",
+      "name": "Manage Roles",
+      "description": "Create, update and delete roles"
+    },
+    {
+      "code": "ROLE_VIEW",
+      "name": "View Roles",
+      "description": "View roles"
+    },
+    {
+      "code": "SERVICE_REQUEST_CREATE",
+      "name": "Create Service Requests",
+      "description": "Create service requests"
+    },
+    {
+      "code": "SERVICE_REQUEST_UPDATE",
+      "name": "Update Service Requests",
+      "description": "Update service requests"
+    },
+    {
+      "code": "SERVICE_REQUEST_VIEW",
+      "name": "View Service Requests",
+      "description": "View service requests"
+    },
+    {
+      "code": "TEAM_CREATE",
+      "name": "Create Teams",
+      "description": "Create teams"
+    },
+    {
+      "code": "TEAM_DELETE",
+      "name": "Delete Teams",
+      "description": "Delete teams"
+    },
+    {
+      "code": "TEAM_UPDATE",
+      "name": "Update Teams",
+      "description": "Update teams"
+    },
+    {
+      "code": "TEAM_VIEW",
+      "name": "View Teams",
+      "description": "View teams"
+    },
+    {
+      "code": "TENANT_MANAGE",
+      "name": "Manage Tenant",
+      "description": "Manage tenant configuration"
+    },
+    {
+      "code": "TENANT_VIEW",
+      "name": "View Tenant",
+      "description": "View tenant configuration"
+    },
+    {
+      "code": "TIMESHEET_APPROVE",
+      "name": "Approve timesheets",
+      "description": "Approve or reject other users submitted timesheets within scope"
+    },
+    {
+      "code": "TIMESHEET_TEAM_VIEW",
+      "name": "Review team time",
+      "description": "View team time within the existing Jira resource scope"
+    },
+    {
+      "code": "TIMESHEET_VIEW",
+      "name": "View timesheets",
+      "description": "View and submit own weekly timesheet"
+    },
+    {
+      "code": "USER_CREATE",
+      "name": "Create Users",
+      "description": "Create users"
+    },
+    {
+      "code": "USER_DELETE",
+      "name": "Delete Users",
+      "description": "Delete users"
+    },
+    {
+      "code": "USER_UPDATE",
+      "name": "Update Users",
+      "description": "Update users"
+    },
+    {
+      "code": "USER_VIEW",
+      "name": "View Users",
+      "description": "View users"
+    },
+    {
+      "code": "WORKLOG_CREATE",
+      "name": "Log work",
+      "description": "Log work on authorized issues"
+    },
+    {
+      "code": "WORKLOG_DELETE",
+      "name": "Delete work logs",
+      "description": "Delete own draft or rejected work logs"
+    },
+    {
+      "code": "WORKLOG_UPDATE",
+      "name": "Edit work logs",
+      "description": "Edit own draft or rejected work logs"
+    },
+    {
+      "code": "WORKLOG_VIEW",
+      "name": "View work logs",
+      "description": "View own authorized issue work logs"
+    }
+  ],
+  "Profiles": [
+    {
+      "code": "AI_SDLC_ENGINEER",
+      "name": "AI SDLC Engineer"
+    },
+    {
+      "code": "ANALYST",
+      "name": "Analyst"
+    },
+    {
+      "code": "APPLICATION_ECOMMERCE_DEVELOPER",
+      "name": "Application (Ecommerce) Developer Specialization"
+    },
+    {
+      "code": "ARCHITECT",
+      "name": "Architect"
+    },
+    {
+      "code": "BACKEND_DEVELOPER",
+      "name": "Backend Developer"
+    },
+    {
+      "code": "BIG_DATA_ENGINEER",
+      "name": "Big Data Engineer Profiles"
+    },
+    {
+      "code": "CUSTOMER_SUPPORT_ANALYST",
+      "name": "Customer Support Analyst"
+    },
+    {
+      "code": "DATA_SCIENTIST",
+      "name": "Data Scientist"
+    },
+    {
+      "code": "DATA_SCIENTIST_NEW",
+      "name": "Data Scientist (New)"
+    },
+    {
+      "code": "DELIVERY_MANAGEMENT",
+      "name": "Delivery Management"
+    },
+    {
+      "code": "DELIVERY_MANAGER",
+      "name": "Delivery Manager (Inactive)"
+    },
+    {
+      "code": "DESIGN",
+      "name": "Design Profiles"
+    },
+    {
+      "code": "DEVOPS_ENGINEER",
+      "name": "DevOps Engineer Profiles"
+    },
+    {
+      "code": "DEVOPS_ENGINEER_NEW",
+      "name": "DevOps Engineer (New)"
+    },
+    {
+      "code": "DISTRIBUTED_SYSTEM_DEVELOPER",
+      "name": "Distributed System Developer Specialization"
+    },
+    {
+      "code": "DOTNET_DEVELOPER",
+      "name": ".NET Developer"
+    },
+    {
+      "code": "HR",
+      "name": "HR Profiles"
+    },
+    {
+      "code": "HYBRIS_DEVELOPER",
+      "name": "Hybris Developer"
+    },
+    {
+      "code": "JAVA_BACKEND_DEVELOPER_NEW",
+      "name": "Java Backend Developer (New)"
+    },
+    {
+      "code": "MACHINE_LEARNING_ENGINEER",
+      "name": "Machine Learning Engineer"
+    },
+    {
+      "code": "MOBILE_DEVELOPER",
+      "name": "Mobile Developer Profiles"
+    },
+    {
+      "code": "NOC_ENGINEER",
+      "name": "NOC Engineer"
+    },
+    {
+      "code": "NONTECHNICAL_ENGINEERING_REQUIREMENTS",
+      "name": "Nontechnical Requirements for Engineers"
+    },
+    {
+      "code": "PYTHON_DEVELOPER",
+      "name": "Python Developer"
+    },
+    {
+      "code": "QUALITY_ENGINEER",
+      "name": "Quality Engineer Profiles"
+    },
+    {
+      "code": "RECRUITMENT",
+      "name": "Recruitment"
+    },
+    {
+      "code": "RUBY_DEVELOPER",
+      "name": "Ruby Developer"
+    },
+    {
+      "code": "SEARCH_DEVELOPER",
+      "name": "Search Developer Specialization"
+    },
+    {
+      "code": "UI_APP_ENGINEER",
+      "name": "UI App Engineer"
+    },
+    {
+      "code": "UI_DEVELOPER",
+      "name": "UI Developer Profiles"
+    },
+    {
+      "code": "UI_MOBILE_ENGINEER",
+      "name": "UI Mobile Engineer"
+    }
+  ],
+  "Grades": [
+    {
+      "code": "T0",
+      "name": "T0",
+      "display_order": 0,
+      "family": null
+    },
+    {
+      "code": "H1",
+      "name": "H1",
+      "display_order": 1,
+      "family": "HR"
+    },
+    {
+      "code": "T1",
+      "name": "T1",
+      "display_order": 1,
+      "family": null
+    },
+    {
+      "code": "H2",
+      "name": "H2",
+      "display_order": 2,
+      "family": "HR"
+    },
+    {
+      "code": "T2",
+      "name": "T2",
+      "display_order": 2,
+      "family": null
+    },
+    {
+      "code": "H3",
+      "name": "H3",
+      "display_order": 3,
+      "family": "HR"
+    },
+    {
+      "code": "T3",
+      "name": "T3",
+      "display_order": 3,
+      "family": null
+    },
+    {
+      "code": "H4",
+      "name": "H4",
+      "display_order": 4,
+      "family": "HR"
+    },
+    {
+      "code": "T4",
+      "name": "T4",
+      "display_order": 4,
+      "family": null
+    },
+    {
+      "code": "T5",
+      "name": "T5",
+      "display_order": 5,
+      "family": null
+    },
+    {
+      "code": "T6",
+      "name": "T6",
+      "display_order": 6,
+      "family": null
+    }
+  ],
+  "Levels": [
+    {
+      "profile": "APPLICATION_ECOMMERCE_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "APPLICATION_ECOMMERCE_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "APPLICATION_ECOMMERCE_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "APPLICATION_ECOMMERCE_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "APPLICATION_ECOMMERCE_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "BACKEND_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "BACKEND_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "BACKEND_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "BACKEND_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "BACKEND_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "DISTRIBUTED_SYSTEM_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "DISTRIBUTED_SYSTEM_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "DISTRIBUTED_SYSTEM_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "DISTRIBUTED_SYSTEM_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "DISTRIBUTED_SYSTEM_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "DOTNET_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "DOTNET_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "DOTNET_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "DOTNET_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "DOTNET_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "HR",
+      "grade": "H1",
+      "title": "HR Associate",
+      "display_order": 1
+    },
+    {
+      "profile": "HR",
+      "grade": "H2",
+      "title": "HR Executive",
+      "display_order": 2
+    },
+    {
+      "profile": "HR",
+      "grade": "H3",
+      "title": "Senior HR Executive",
+      "display_order": 3
+    },
+    {
+      "profile": "HR",
+      "grade": "H4",
+      "title": "HR Manager",
+      "display_order": 4
+    },
+    {
+      "profile": "HYBRIS_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "HYBRIS_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "HYBRIS_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "HYBRIS_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "HYBRIS_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "JAVA_BACKEND_DEVELOPER_NEW",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "JAVA_BACKEND_DEVELOPER_NEW",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "JAVA_BACKEND_DEVELOPER_NEW",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "JAVA_BACKEND_DEVELOPER_NEW",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "JAVA_BACKEND_DEVELOPER_NEW",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "MOBILE_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "MOBILE_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "MOBILE_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "MOBILE_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "MOBILE_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "PYTHON_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "PYTHON_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "PYTHON_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "PYTHON_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "PYTHON_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "RUBY_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "RUBY_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "RUBY_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "RUBY_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "RUBY_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "SEARCH_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "SEARCH_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "SEARCH_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "SEARCH_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "SEARCH_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "UI_APP_ENGINEER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "UI_APP_ENGINEER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "UI_APP_ENGINEER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "UI_APP_ENGINEER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "UI_APP_ENGINEER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "UI_DEVELOPER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "UI_DEVELOPER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "UI_DEVELOPER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "UI_DEVELOPER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "UI_DEVELOPER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    },
+    {
+      "profile": "UI_MOBILE_ENGINEER",
+      "grade": "T0",
+      "title": "Intern",
+      "display_order": 0
+    },
+    {
+      "profile": "UI_MOBILE_ENGINEER",
+      "grade": "T1",
+      "title": "Junior Software Engineer",
+      "display_order": 1
+    },
+    {
+      "profile": "UI_MOBILE_ENGINEER",
+      "grade": "T2",
+      "title": "Software Engineer",
+      "display_order": 2
+    },
+    {
+      "profile": "UI_MOBILE_ENGINEER",
+      "grade": "T3",
+      "title": "Senior Software Engineer",
+      "display_order": 3
+    },
+    {
+      "profile": "UI_MOBILE_ENGINEER",
+      "grade": "T4",
+      "title": "Staff Software Engineer",
+      "display_order": 4
+    }
+  ]
+}

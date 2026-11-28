@@ -64,8 +64,34 @@ public sealed class CompanyLoginTests
         Assert.Equal(7, result.UserId);
         Assert.True(store.User!.EmailVerified);
         Assert.NotNull(store.User.LastLoginAt);
-        Assert.Equal(linked ? 1 : 2, store.Writes);
+        Assert.Equal(linked ? 1 : 3, store.Writes);
+        Assert.Equal(!linked, result.IsFirstTime);
         Assert.NotNull(store.Link);
+    }
+
+    [Fact]
+    public async Task FirstTimeGoogleLoginGeneratesTemporaryPasswordExpiringIn14Days()
+    {
+        var store = new Store { Link = null };
+        var result = await store.Service.ProvisionAsync("subject", "rishi@griddynamics.com", "Rishi", true, default, "client");
+
+        Assert.True(result.IsFirstTime);
+        Assert.NotNull(result.TemporaryPassword);
+        Assert.Equal(16, result.TemporaryPassword.Length);
+        Assert.NotNull(result.TemporaryPasswordExpiresAt);
+        Assert.True(result.TemporaryPasswordExpiresAt.Value > DateTimeOffset.UtcNow.AddDays(13));
+        Assert.True(result.TemporaryPasswordExpiresAt.Value <= DateTimeOffset.UtcNow.AddDays(14).AddMinutes(1));
+    }
+
+    [Fact]
+    public async Task ExistingGoogleLoginDoesNotRegenerateTemporaryPassword()
+    {
+        var store = new Store { Link = new UserExternalIdentity(7, 2, "subject") };
+        var result = await store.Service.ProvisionAsync("subject", "rishi@griddynamics.com", "Rishi", true, default, "client");
+
+        Assert.False(result.IsFirstTime);
+        Assert.Null(result.TemporaryPassword);
+        Assert.Null(result.TemporaryPasswordExpiresAt);
     }
 
     [Fact]
@@ -121,6 +147,8 @@ public sealed class CompanyLoginTests
         public Task<List<UserExternalIdentity>> FindGoogleLinksAsync(string subject,CancellationToken ct)=>Task.FromResult(Link is null?new List<UserExternalIdentity>():[Link]);
         public Task<List<User>> FindUsersAsync(string email,CancellationToken ct)=>Task.FromResult(User?.Email==email?new List<User>{User}:[]);
         public Task<bool> HasGoogleIdentityAsync(long userId,CancellationToken ct)=>Task.FromResult(Link is not null);
+        public Task<bool> HasLocalCredentialAsync(long userId, CancellationToken ct) => Task.FromResult(false);
+        public Task SaveTemporaryCredentialAsync(long userId, string passwordHash, DateTimeOffset expiresAt, CancellationToken ct) { Writes++; return Task.CompletedTask; }
         public Task<List<TenantInvitation>> FindInvitationsAsync(string email,CancellationToken ct,long? tenantId=null)=>Task.FromResult(Invitation is null?new List<TenantInvitation>():[Invitation]);
         public int Writes;
         public int DomainLookups;

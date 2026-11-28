@@ -9,6 +9,7 @@ COPY AIWorkHub.sln .
 COPY Services/ Services/
 COPY Gateway/ Gateway/
 COPY Shared/ Shared/
+COPY db-changes/ db-changes/
 COPY Tests/ Tests/
 COPY Directory.Build.props Directory.Packages.props global.json ./
 

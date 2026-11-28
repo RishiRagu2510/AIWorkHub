@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using IdentityTenant.Application.Abstractions.Persistence;
 using IdentityTenant.Application.Abstractions.Services;
+using IdentityTenant.Application.Common;
 using IdentityTenant.Domain.Entities;
 using IdentityTenant.Domain.Enums;
 namespace IdentityTenant.Application.Services;
@@ -9,7 +10,8 @@ public sealed class UserProvisioningService(
  ITenantRepository tenantRepository,IIdentityProviderRepository identityProviderRepository,
  IUserExternalIdentityRepository externalIdentityRepository,IUserRepository userRepository,
  IUnitOfWork unitOfWork,
- IMembershipRepository memberships):IUserProvisioningService
+ IMembershipRepository memberships,
+ IPasswordHashingService? passwordHasher = null):IUserProvisioningService
 {
  public async Task<UserProvisioningResult> ProvisionAsync(string providerExternalSubject,string email,string displayName,bool emailVerified,CancellationToken cancellationToken,string? clientId=null){
   if(!emailVerified)throw new LoginRejectedException("EMAIL_NOT_VERIFIED","Your Google email address could not be verified.");
@@ -21,8 +23,95 @@ public sealed class UserProvisioningService(
    await memberships.LockAsync(ct);
    if(string.IsNullOrWhiteSpace(clientId))throw Denied();
    var providers=await identityProviderRepository.GetEnabledGoogleByClientIdAsync(clientId,ct);
-   if(providers.Count>1)throw Ambiguous();
-   var provider=providers.SingleOrDefault()??throw Denied();
+   if (providers.Count == 0) throw Denied();
+
+   IdentityProvider? provider = null;
+   if (providers.Count == 1)
+   {
+       provider = providers[0];
+   }
+   else
+   {
+       // 1. Check existing external identity link for this subject
+       foreach (var p in providers)
+       {
+           var existingLink = await externalIdentityRepository.GetByProviderAndSubjectAsync(p.Id, providerExternalSubject, ct);
+           if (existingLink is not null)
+           {
+               provider = p;
+               break;
+           }
+       }
+
+       // 2. Check if a user already exists with this email in one of the candidate tenants
+       if (provider is null)
+       {
+           var candidates = new List<IdentityProvider>();
+           foreach (var p in providers)
+           {
+               var u = await userRepository.GetByTenantAndEmailAsync(p.TenantId, normalized, ct);
+               if (u is not null && u.Status == UserStatus.Active)
+               {
+                   candidates.Add(p);
+               }
+           }
+           if (candidates.Count == 1)
+           {
+               provider = candidates[0];
+           }
+           else if (candidates.Count > 1)
+           {
+               throw Ambiguous();
+           }
+       }
+
+       // 3. Check matching tenant email domain
+       if (provider is null)
+       {
+           var host = address.Host.ToLowerInvariant();
+           var domainCandidates = new List<IdentityProvider>();
+           foreach (var p in providers)
+           {
+               var t = await tenantRepository.GetByIdAsync(p.TenantId, ct);
+               if (t is not null && t.Status == TenantStatus.Active && string.Equals(t.EmailDomain, host, StringComparison.OrdinalIgnoreCase))
+               {
+                   domainCandidates.Add(p);
+               }
+           }
+           if (domainCandidates.Count == 1)
+           {
+               provider = domainCandidates[0];
+           }
+           else if (domainCandidates.Count > 1)
+           {
+               throw Ambiguous();
+           }
+       }
+
+       // 4. Check invitations
+       if (provider is null)
+       {
+           var invitationCandidates = new List<IdentityProvider>();
+           foreach (var p in providers)
+           {
+               var invs = await memberships.FindInvitationsAsync(normalized, ct, p.TenantId);
+               if (invs.Any(i => i.TenantId == p.TenantId))
+               {
+                   invitationCandidates.Add(p);
+               }
+           }
+           if (invitationCandidates.Count == 1)
+           {
+               provider = invitationCandidates[0];
+           }
+           else if (invitationCandidates.Count > 1)
+           {
+               throw Ambiguous();
+           }
+       }
+   }
+
+   if (provider is null) throw Denied();
    var tenant=await tenantRepository.GetByIdAsync(provider.TenantId,ct);
    if(tenant is null||tenant.Status!=TenantStatus.Active)throw Denied();
    var mappedLink=await externalIdentityRepository.GetByProviderAndSubjectAsync(provider.Id,providerExternalSubject,ct);
@@ -46,18 +135,34 @@ public sealed class UserProvisioningService(
    var tenantId=provider.TenantId;
    if(user is not null&&user.TenantId!=tenantId||link is not null&&link.IdentityProviderId!=provider.Id)throw Denied();
    if(user is null){
-    if(invitation is not null&&invitation.RoleCode!="DEVELOPER")throw Denied();
+    if(invitation is not null&&string.IsNullOrWhiteSpace(invitation.RoleCode))throw Denied();
     user=new User(tenantId,normalized,string.IsNullOrWhiteSpace(displayName)?normalized:displayName);
     await userRepository.AddAsync(user,ct);await unitOfWork.SaveChangesAsync(ct);
     if(invitation is not null)invitation.AcceptedAt=DateTimeOffset.UtcNow;
    }else{
     if(user.Status!=UserStatus.Active||!string.Equals(user.Email,normalized,StringComparison.OrdinalIgnoreCase))throw Denied();
    }
-   if(link is null)await externalIdentityRepository.AddAsync(new UserExternalIdentity(user.Id,provider.Id,providerExternalSubject,normalized),ct);
+   var isFirstTime = link is null;
+   string? tempPassword = null;
+   DateTimeOffset? tempExpiresAt = null;
+
+   if (isFirstTime)
+   {
+       await externalIdentityRepository.AddAsync(new UserExternalIdentity(user.Id, provider.Id, providerExternalSubject, normalized), ct);
+
+       if (!await memberships.HasLocalCredentialAsync(user.Id, ct))
+       {
+           tempPassword = TemporaryPasswordGenerator.Generate(16);
+           tempExpiresAt = DateTimeOffset.UtcNow.AddDays(14);
+           var hash = passwordHasher?.HashPassword(tempPassword) ?? "TEMP:" + tempPassword;
+           await memberships.SaveTemporaryCredentialAsync(user.Id, hash, tempExpiresAt.Value, ct);
+       }
+   }
+
    if(!user.EmailVerified)user.VerifyEmail();
    if(!string.IsNullOrWhiteSpace(displayName)&&user.DisplayName!=displayName)user.UpdateDisplayName(displayName);
    user.RecordLogin();await unitOfWork.SaveChangesAsync(ct);
-   result=new(user.Id,user.TenantId,user.Email,user.DisplayName);
+   result=new(user.Id,user.TenantId,user.Email,user.DisplayName,isFirstTime,tempPassword,tempExpiresAt);
   },cancellationToken);
   return result!;
  }

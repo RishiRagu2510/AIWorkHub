@@ -12,28 +12,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 var options = Options.Parse(args);
 if (options.Error is not null) { Console.Error.WriteLine(options.Error); return 2; }
 

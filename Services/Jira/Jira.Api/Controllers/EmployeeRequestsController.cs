@@ -13,7 +13,7 @@ namespace Jira.Api.Controllers;
 [ApiController, Authorize, Route("api/issues")]
 public sealed class EmployeeRequestsController(EmployeeRequestService requests) : ControllerBase
 {
-    [HttpPost("employee-requests"), Authorize(Roles = "TALENT_ACQUISITION"), RequirePermission("ISSUE_CREATE"), RequirePortal("employee")]
+    [HttpPost("employee-requests"), Authorize(Roles = "TALENT_ACQUISITION,ADMIN,COMPANY_ADMIN,HR,HUMAN_RESOURCE"), RequirePermission("ISSUE_CREATE"), RequirePortal("employee")]
     public async Task<IActionResult> Create(CreateEmployeeRequest input, CancellationToken ct)
     {
         var assigns = input.Issue.AssigneeUserId.HasValue || (input.Issue.AssigneeUserIds != null && input.Issue.AssigneeUserIds.Length > 0);
@@ -25,14 +25,14 @@ public sealed class EmployeeRequestsController(EmployeeRequestService requests) 
     [HttpGet("{id:long}/employee-request"), RequirePermission("ISSUE_VIEW")]
     public async Task<IActionResult> Get(long id, CancellationToken ct) => View(await requests.Get(id, ct));
 
-    [HttpPost("{id:long}/employee-request/review"), Authorize(Roles = "ADMIN,HR,HUMAN_RESOURCE"), RequirePermission("EMPLOYEE_CREATE"), RequirePermission("ISSUE_VIEW"), RequirePortal("employee")]
+    [HttpPost("{id:long}/employee-request/review"), Authorize(Roles = "ADMIN,HR,HUMAN_RESOURCE,COMPANY_ADMIN"), RequirePermission("EMPLOYEE_CREATE"), RequirePermission("ISSUE_VIEW"), RequirePortal("employee")]
     public async Task<IActionResult> Review(long id, ReviewEmployeeRequest input, CancellationToken ct)
     {
         if (input.Decision is not ("APPROVED" or "REJECTED")) return BadRequest(new { message = "Choose approve or reject." });
         return View(await requests.Review(id, input, ct));
     }
 
-    [HttpPost("{id:long}/employee-request/complete"), Authorize(Roles = "ADMIN,HR,HUMAN_RESOURCE"), RequirePermission("EMPLOYEE_CREATE"), RequirePermission("ISSUE_VIEW"), RequirePortal("employee")]
+    [HttpPost("{id:long}/employee-request/complete"), Authorize(Roles = "ADMIN,HR,HUMAN_RESOURCE,COMPANY_ADMIN"), RequirePermission("EMPLOYEE_CREATE"), RequirePermission("ISSUE_VIEW"), RequirePortal("employee")]
     public async Task<IActionResult> Complete(long id, EmployeeRequest input, CancellationToken ct)
     {
         var result = await requests.Complete(id, input, ct);

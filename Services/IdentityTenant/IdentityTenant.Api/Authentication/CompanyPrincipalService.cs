@@ -18,7 +18,9 @@ public sealed class CompanyPrincipalService(
     IUserRoleRepository roles,
     IUserPermissionRepository permissions,
     IdentityTenantDbContext database,
-    IConfiguration configuration)
+    IConfiguration configuration,
+    IVerificationEmailSender mailSender,
+    ILogger<CompanyPrincipalService> logger)
 {
     public async Task<ClaimsPrincipal> SignInGoogleAsync(ClaimsPrincipal google, CancellationToken ct)
     {
@@ -28,6 +30,19 @@ public sealed class CompanyPrincipalService(
             google.FindFirstValue("name") ?? google.FindFirstValue(ClaimTypes.Name) ?? "Google user",
             string.Equals(google.FindFirstValue("email_verified"), "true", StringComparison.OrdinalIgnoreCase), ct,
             configuration["Authentication:Google:ClientId"]);
+
+        if (result.IsFirstTime && !string.IsNullOrWhiteSpace(result.TemporaryPassword) && result.TemporaryPasswordExpiresAt.HasValue)
+        {
+            try
+            {
+                await mailSender.SendTemporaryPasswordAsync(result.Email, result.DisplayName, result.TemporaryPassword, result.TemporaryPasswordExpiresAt.Value, ct);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to send temporary password email to {Email}", result.Email);
+            }
+        }
+
         return await BuildAsync(result.UserId, result.TenantId, result.Email, result.DisplayName, ct);
     }
 

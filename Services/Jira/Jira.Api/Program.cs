@@ -188,4 +188,17 @@ app.MapControllers();
         app.MapHub<CollaborationHub>("/hubs/boards/{boardId:long}", options => options.CloseOnAuthenticationExpiration = true);
 app.MapHub<NotificationsHub>("/hubs/notifications", options => options.CloseOnAuthenticationExpiration = true);
 
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<JiraDbContext>();
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Jira database auto-migration skipped or failed on startup.");
+    }
+}
+
 app.Run();

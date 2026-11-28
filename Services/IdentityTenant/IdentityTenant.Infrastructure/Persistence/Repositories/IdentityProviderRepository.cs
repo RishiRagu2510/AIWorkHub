@@ -18,7 +18,7 @@ public sealed class IdentityProviderRepository
     }
 
     public Task<List<IdentityProvider>> GetEnabledGoogleByClientIdAsync(string clientId, CancellationToken ct) =>
-        _dbContext.IdentityProviders.Where(p=>p.ProviderType==IdentityProviderType.Google&&p.Enabled&&p.ClientId==clientId).Take(2).ToListAsync(ct);
+        _dbContext.IdentityProviders.Where(p => p.ProviderType == IdentityProviderType.Google && p.Enabled && p.ClientId == clientId).ToListAsync(ct);
 
     public Task<IdentityProvider?> GetEnabledByTenantAndTypeAsync(
         long tenantId,

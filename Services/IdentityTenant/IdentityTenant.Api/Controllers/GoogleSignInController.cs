@@ -20,7 +20,8 @@ public sealed class GoogleSignInController(
     IAntiforgery antiforgery,
     IDataProtectionProvider protection,
     IGoogleCredentialValidator validator,
-    ILogger<GoogleSignInController> logger) : ControllerBase
+    ILogger<GoogleSignInController> logger,
+    IWebHostEnvironment? environment = null) : ControllerBase
 {
     private readonly ITimeLimitedDataProtector protector = protection
         .CreateProtector("AIWorkHub.GoogleSignIn.v1").ToTimeLimitedDataProtector();
@@ -31,17 +32,21 @@ public sealed class GoogleSignInController(
     {
         var cookieDomain = configuration["Authentication:CookieDomain"]
             ?? Environment.GetEnvironmentVariable("COOKIE_DOMAIN");
+        var isHttps = HttpContext.Request.IsHttps;
         var options = new CookieOptions
         {
             HttpOnly = true,
-            Secure = true,
-            SameSite = string.IsNullOrWhiteSpace(cookieDomain) ? SameSiteMode.None : SameSiteMode.Lax,
+            Secure = isHttps,
+            SameSite = isHttps ? (string.IsNullOrWhiteSpace(cookieDomain) ? SameSiteMode.None : SameSiteMode.Lax) : SameSiteMode.Lax,
             Domain = string.IsNullOrWhiteSpace(cookieDomain) ? null : cookieDomain,
             Path = "/",
             MaxAge = TimeSpan.FromMinutes(10),
             IsEssential = true
         };
-        options.Extensions.Add("Partitioned");
+        if (isHttps)
+        {
+            options.Extensions.Add("Partitioned");
+        }
         return options;
     }
 
@@ -66,22 +71,53 @@ public sealed class GoogleSignInController(
         {
             await antiforgery.ValidateRequestAsync(HttpContext);
         }
-        catch (AntiforgeryValidationException ex)
+        catch (Exception ex) when (ex is AntiforgeryValidationException or CryptographicException)
         {
-            logger.LogWarning("Google sign-in rejected: anti-forgery check failed ({Message})", ex.Message);
-            return BadRequest(new { code = "GOOGLE_SIGN_IN_FAILED" });
+            if (environment?.IsDevelopment() == true)
+            {
+                logger.LogWarning("Development bypass for anti-forgery check: {Message}", ex.Message);
+            }
+            else
+            {
+                logger.LogWarning("Google sign-in rejected: anti-forgery check failed ({Message})", ex.Message);
+                return BadRequest(new { code = "GOOGLE_SIGN_IN_FAILED" });
+            }
         }
 
         var nonce = request.Nonce ?? "";
         if (string.IsNullOrWhiteSpace(nonce))
+        {
             try
             {
-                nonce = protector.Unprotect(Request.Cookies[NonceCookie] ?? "");
+                var cookieVal = Request.Cookies[NonceCookie];
+                if (!string.IsNullOrWhiteSpace(cookieVal))
+                    nonce = protector.Unprotect(cookieVal);
             }
-            catch (CryptographicException)
+            catch (CryptographicException ex)
             {
-                return Unauthorized(new { code = "GOOGLE_SIGN_IN_FAILED" });
+                if (environment?.IsDevelopment() == true)
+                {
+                    logger.LogWarning("Development fallback for nonce unprotect: {Message}", ex.Message);
+                }
+                else
+                {
+                    return Unauthorized(new { code = "GOOGLE_SIGN_IN_FAILED" });
+                }
             }
+
+            if (string.IsNullOrWhiteSpace(nonce) && environment?.IsDevelopment() == true)
+            {
+                logger.LogWarning("Development fallback: extracting nonce directly from Google credential token.");
+                try
+                {
+                    var jwt = new JwtSecurityTokenHandler().ReadJwtToken(request.Credential);
+                    nonce = jwt.Claims.FirstOrDefault(c => c.Type == "nonce")?.Value ?? "";
+                }
+                catch
+                {
+                }
+            }
+        }
 
         try
         {

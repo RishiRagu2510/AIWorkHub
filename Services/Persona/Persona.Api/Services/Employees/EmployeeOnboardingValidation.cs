@@ -66,11 +66,15 @@ public sealed class EmployeeOnboardingValidation(
         if (!string.IsNullOrWhiteSpace(draft.Designation) &&
             draft.Designation is not ("Intern" or "Junior" or "Senior" or "Lead" or "Staff" or "Principal"))
             throw new EmployeeProblem(400, "Select a valid designation.");
-        var manager = await access.ManagerCandidates().SingleOrDefaultAsync(e => e.Id == draft.ManagerEmployeeId, ct) ??
+        Employee? manager = null;
+        if (draft.ManagerEmployeeId.HasValue && draft.ManagerEmployeeId.Value > 0)
+        {
+            manager = await access.ManagerCandidates().SingleOrDefaultAsync(e => e.Id == draft.ManagerEmployeeId.Value, ct) ??
                       throw new EmployeeProblem(400,
                           "Select an active, eligible reporting manager in your organization.");
-        if (string.Equals(manager.WorkEmail, proposal.WorkEmail.Trim(), StringComparison.OrdinalIgnoreCase))
-            throw new EmployeeProblem(400, "An employee cannot be their own manager.");
+            if (string.Equals(manager.WorkEmail, proposal.WorkEmail.Trim(), StringComparison.OrdinalIgnoreCase))
+                throw new EmployeeProblem(400, "An employee cannot be their own manager.");
+        }
         if (proposal.TeamId.HasValue && !await db.Teams.AnyAsync(
                 t => t.Id == proposal.TeamId && t.TenantId == actor.TenantId && t.Status == TeamStatus.Active, ct))
             throw new EmployeeProblem(400, "Select a team in your organization.");
@@ -100,8 +104,9 @@ public sealed class EmployeeOnboardingValidation(
                         ? refs.First(r => r.Id == draft.DesignationId).Name
                         : draft.Designation
                 },
-                manager = new
-                    { manager.Id, manager.EmployeeCode, manager.FirstName, manager.LastName, manager.WorkEmail },
+                manager = manager is not null
+                    ? (object)new { manager.Id, manager.EmployeeCode, manager.FirstName, manager.LastName, manager.WorkEmail }
+                    : null,
                 team = await db.Teams
                     .Where(t => t.TenantId == actor.TenantId && t.Status == TeamStatus.Active &&
                                 t.Id == proposal.TeamId).Select(t => t.Name).SingleOrDefaultAsync(ct)

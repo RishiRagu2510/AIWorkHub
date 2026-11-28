@@ -114,7 +114,57 @@ public sealed class PasswordLoginService(
         }
     }
 
-    public async Task VerifyAsync(string token, string password, CancellationToken ct)
+    public async Task ForgotPasswordAsync(string email, CancellationToken ct)
+    {
+        if (!mail.IsConfigured) throw new InvalidOperationException("Email delivery unavailable.");
+        email = Normalize(email);
+        string? token = null;
+        await using (var transaction = await db.Database.BeginTransactionAsync(ct))
+        {
+            await memberships.LockAsync(ct);
+            var eligible = await Eligible(email, ct);
+            if (eligible is null || eligible.Value.user is null)
+            {
+                return;
+            }
+
+            var user = eligible.Value.user;
+            var now = clock.GetUtcNow();
+
+            if (await db.EmailVerifications.AnyAsync(v => v.Email == email && v.CreatedAt > now.AddMinutes(-1), ct))
+                return;
+
+            token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            db.EmailVerifications.Add(new EmailVerification
+            {
+                TokenHash = Hash(token),
+                Email = email,
+                DisplayName = user.DisplayName,
+                TenantId = eligible.Value.tenant.Id,
+                CreatedAt = now,
+                ExpiresAt = now.AddHours(1)
+            });
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+
+        if (token is not null)
+        {
+            try
+            {
+                await mail.SendPasswordResetAsync(email, token, ct);
+            }
+            catch
+            {
+                var hash = Hash(token);
+                await db.EmailVerifications.Where(v => v.TokenHash == hash && v.ConsumedAt == null)
+                    .ExecuteDeleteAsync(CancellationToken.None);
+                throw;
+            }
+        }
+    }
+
+    public async Task<ClaimsPrincipal> VerifyAsync(string token, string password, CancellationToken ct)
     {
         if (token.Length != 64 || password.Length is < 12 or > 128 || string.IsNullOrWhiteSpace(password))
             throw InvalidLink();
@@ -137,16 +187,31 @@ public sealed class PasswordLoginService(
             if (eligible.Value.invitation is { } invitation) invitation.AcceptedAt = now;
         }
 
-        if (await db.LocalCredentials.AnyAsync(c => c.UserId == user.Id, ct)) throw InvalidLink();
-        var credential = new LocalCredential { UserId = user.Id, CreatedAt = now, UpdatedAt = now };
+        var credential = await db.LocalCredentials.SingleOrDefaultAsync(c => c.UserId == user.Id, ct);
+        if (credential is null)
+        {
+            credential = new LocalCredential { UserId = user.Id, CreatedAt = now, UpdatedAt = now };
+            db.LocalCredentials.Add(credential);
+        }
+
         credential.PasswordHash = hasher.HashPassword(credential, password);
-        db.LocalCredentials.Add(credential);
+        credential.IsTemporary = false;
+        credential.MustChangePassword = false;
+        credential.PasswordExpiresAt = null;
+        credential.FailedAttempts = 0;
+        credential.LockedUntil = null;
+        credential.UpdatedAt = now;
+
         user.VerifyEmail();
+        user.RecordLogin();
+
         await db.EmailVerifications.Where(v =>
                 v.Email == pending.Email && v.TenantId == pending.TenantId && v.ConsumedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(v => v.ConsumedAt, now), ct);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+
+        return await principals.SignInPasswordAsync(user.Id, user.TenantId, ct);
     }
 
     public async Task<ClaimsPrincipal> LoginAsync(string email, string password, CancellationToken ct)
@@ -156,20 +221,56 @@ public sealed class PasswordLoginService(
         await memberships.LockAsync(ct);
         var eligible = await Eligible(email, ct);
         var user = eligible?.user;
-        var credential = user is null
-            ? null
-            : await db.LocalCredentials.SingleOrDefaultAsync(c => c.UserId == user.Id, ct);
-        if (credential is null || user is null || !user.EmailVerified)
+        if (user is null)
         {
             hasher.VerifyHashedPassword(Dummy, DummyHash, password);
-            throw Invalid();
+            throw new LoginRejectedException("EMAIL_NOT_REGISTERED", "Email is not registered.");
+        }
+
+        var credential = await db.LocalCredentials.SingleOrDefaultAsync(c => c.UserId == user.Id, ct);
+        if (credential is null || !user.EmailVerified)
+        {
+            hasher.VerifyHashedPassword(Dummy, DummyHash, password);
+            throw new LoginRejectedException("EMAIL_NOT_REGISTERED", "Email is not registered.");
         }
 
         var now = clock.GetUtcNow();
         if (credential.LockedUntil > now)
         {
             hasher.VerifyHashedPassword(Dummy, DummyHash, password);
-            throw Invalid();
+            throw new LoginRejectedException("ACCOUNT_LOCKED", "Too many failed attempts. Please wait 15 minutes before trying again.");
+        }
+
+        if (credential.IsTemporary && credential.PasswordExpiresAt.HasValue && now > credential.PasswordExpiresAt.Value)
+        {
+            var recentlySent = await db.EmailVerifications.AnyAsync(
+                v => v.Email == email && v.CreatedAt > now.AddMinutes(-1), ct);
+            if (!recentlySent)
+            {
+                var resetToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+                db.EmailVerifications.Add(new EmailVerification
+                {
+                    TokenHash = Hash(resetToken),
+                    Email = email,
+                    DisplayName = user.DisplayName,
+                    TenantId = user.TenantId,
+                    CreatedAt = now,
+                    ExpiresAt = now.AddHours(1)
+                });
+                await db.SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
+
+                try
+                {
+                    await mail.SendPasswordResetAsync(email, resetToken, ct);
+                }
+                catch
+                {
+                }
+            }
+
+            throw new LoginRejectedException("TEMPORARY_PASSWORD_EXPIRED",
+                "Your temporary password has expired after 14 days. A password reset link has been sent to your email. You can also sign in anytime using Google SSO.");
         }
 
         var verified = hasher.VerifyHashedPassword(credential, credential.PasswordHash, password);
@@ -185,7 +286,14 @@ public sealed class PasswordLoginService(
             credential.UpdatedAt = now;
             await db.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
-            throw Invalid();
+            throw new LoginRejectedException("PASSWORD_INCORRECT", "Password is incorrect.");
+        }
+
+        if (credential.IsTemporary || credential.MustChangePassword)
+        {
+            await transaction.CommitAsync(ct);
+            throw new LoginRejectedException("MUST_CHANGE_PASSWORD",
+                "Your temporary password is valid. Please set a permanent password to continue.");
         }
 
         if (verified == PasswordVerificationResult.SuccessRehashNeeded)
@@ -194,6 +302,42 @@ public sealed class PasswordLoginService(
         credential.FailedAttempts = 0;
         credential.LockedUntil = null;
         credential.UpdatedAt = now;
+        user.RecordLogin();
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return principal;
+    }
+
+    public async Task<ClaimsPrincipal> ChangePasswordAsync(string email, string currentPassword, string newPassword, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length is < 12 or > 128)
+            throw new LoginRejectedException("INVALID_PASSWORD", "New password must be between 12 and 128 characters.");
+
+        email = Normalize(email);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await memberships.LockAsync(ct);
+        var eligible = await Eligible(email, ct);
+        var user = eligible?.user;
+        var credential = user is null
+            ? null
+            : await db.LocalCredentials.SingleOrDefaultAsync(c => c.UserId == user.Id, ct);
+
+        if (credential is null || user is null)
+            throw new LoginRejectedException("USER_NOT_FOUND", "Account not found.");
+
+        var verified = hasher.VerifyHashedPassword(credential, credential.PasswordHash, currentPassword);
+        if (verified == PasswordVerificationResult.Failed)
+            throw new LoginRejectedException("CURRENT_PASSWORD_INCORRECT", "Current password is incorrect.");
+
+        var now = clock.GetUtcNow();
+        credential.PasswordHash = hasher.HashPassword(credential, newPassword);
+        credential.IsTemporary = false;
+        credential.MustChangePassword = false;
+        credential.PasswordExpiresAt = null;
+        credential.FailedAttempts = 0;
+        credential.LockedUntil = null;
+        credential.UpdatedAt = now;
+        var principal = await principals.SignInPasswordAsync(user.Id, user.TenantId, ct);
         user.RecordLogin();
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

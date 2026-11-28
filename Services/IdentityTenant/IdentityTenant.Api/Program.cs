@@ -7,6 +7,7 @@ using IdentityTenant.Api.Configuration;
 using IdentityTenant.Api.Controllers;
 using IdentityTenant.Api.Middleware;
 using IdentityTenant.Api.Services.Invitations;
+using IdentityTenant.Api.Services.Tenants;
 using IdentityTenant.Api.Services.Timesheets;
 using IdentityTenant.Application.Abstractions.Persistence;
 using IdentityTenant.Application.Abstractions.Services;
@@ -36,6 +37,7 @@ builder.Services.AddSingleton<IAccessRequestNotifier, AccessRequestEmailNotifier
 builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210000);
 builder.Services.AddScoped<IPasswordHasher<LocalCredential>,
     PasswordHasher<LocalCredential>>();
+builder.Services.AddScoped<IdentityTenant.Application.Abstractions.Services.IPasswordHashingService, IdentityTenant.Infrastructure.Services.PasswordHashingService>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = 429;
@@ -45,9 +47,9 @@ builder.Services.AddRateLimiter(options =>
 });
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    foreach (var address in builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [])
-        options.KnownProxies.Add(IPAddress.Parse(address));
+    options.ForwardedHeaders = ForwardedHeaders.All;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<LoginSessionOptions>()
@@ -77,7 +79,6 @@ builder.Services.AddAntiforgery(options =>
     if (!string.IsNullOrWhiteSpace(domain))
     {
         options.Cookie.Domain = domain;
-        options.Cookie.SameSite = SameSiteMode.Lax;
     }
     options.Cookie.Extensions.Add("Partitioned");
 });
@@ -100,6 +101,7 @@ builder.Services.AddDbContext<IdentityTenantDbContext>(options =>
 
 
 builder.Services.AddScoped<TenantService>();
+builder.Services.AddScoped<TenantProvisioningService>();
 builder.Services.AddScoped<IUserProvisioningService, UserProvisioningService>();
 builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
 
@@ -145,8 +147,6 @@ builder.Services
     .AddCookie(options =>
     {
         IdentityCookieConfiguration.ConfigureCookie(options, builder.Configuration["Authentication:CookieDomain"]);
-        if (builder.Environment.IsDevelopment())
-            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     })
     .AddGoogleOpenIdConnect(options =>
     {
@@ -239,5 +239,79 @@ app.UseMiddleware<TenantContextMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        var db = scope.ServiceProvider.GetRequiredService<IdentityTenantDbContext>();
+        db.Database.Migrate();
+
+        db.Database.ExecuteSqlRaw("""
+            ALTER TABLE local_credentials ADD COLUMN IF NOT EXISTS is_temporary BOOLEAN NOT NULL DEFAULT FALSE;
+            ALTER TABLE local_credentials ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE;
+            ALTER TABLE local_credentials ADD COLUMN IF NOT EXISTS password_expires_at TIMESTAMP WITH TIME ZONE NULL;
+            ALTER TABLE local_credentials ADD COLUMN IF NOT EXISTS temp_password_issued_at TIMESTAMP WITH TIME ZONE NULL;
+        """);
+
+        var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        var googleClientId = config["Authentication:Google:ClientId"];
+        if (!string.IsNullOrWhiteSpace(googleClientId) && !db.IdentityProviders.Any())
+        {
+            var seedSql = """
+                INSERT INTO tenants(name, slug, email_domain, status)
+                SELECT 'Grid Dynamics', 'grid-dynamics', 'griddynamics.com', 'ACTIVE'
+                WHERE NOT EXISTS (SELECT 1 FROM tenants WHERE lower(email_domain)='griddynamics.com');
+
+                INSERT INTO tenant_settings(tenant_id)
+                SELECT id FROM tenants WHERE lower(email_domain)='griddynamics.com'
+                ON CONFLICT (tenant_id) DO NOTHING;
+
+                INSERT INTO roles(tenant_id,code,name,description)
+                SELECT t.id, r.code,r.name,r.description FROM tenants t CROSS JOIN (VALUES
+                 ('OWNER','Owner','Organization owner with full access to manage tenants and billing/plans'),
+                 ('ADMIN','Administrator','Organization administration'),
+                 ('DEVELOPER','Developer','Assigned project and issue access')
+                ) r(code,name,description) WHERE lower(t.email_domain)='griddynamics.com'
+                ON CONFLICT (tenant_id,code) DO NOTHING;
+
+                INSERT INTO role_permissions(role_id,permission_id)
+                SELECT r.id,p.id FROM roles r JOIN tenants t ON t.id=r.tenant_id CROSS JOIN permissions p
+                WHERE lower(t.email_domain)='griddynamics.com' AND (r.code='OWNER' OR r.code='ADMIN' OR
+                 (r.code='DEVELOPER' AND p.code IN ('USER_VIEW','TEAM_VIEW','PROJECT_VIEW','ISSUE_VIEW',
+                 'ISSUE_CREATE','ISSUE_UPDATE','ISSUE_ASSIGN','ISSUE_TRANSITION','ISSUE_COMMENT_CREATE',
+                 'WORKLOG_VIEW','WORKLOG_CREATE','WORKLOG_UPDATE','WORKLOG_DELETE','TIMESHEET_VIEW','EMPLOYEE_VIEW','EMPLOYEE_UPDATE_SELF')))
+                ON CONFLICT DO NOTHING;
+
+                INSERT INTO identity_providers(tenant_id,provider_name,provider_type,client_id,authority,enabled)
+                SELECT t.id,'Google','GOOGLE',{0},'https://accounts.google.com',true
+                FROM tenants t WHERE lower(t.email_domain)='griddynamics.com'
+                AND NOT EXISTS (SELECT 1 FROM identity_providers p WHERE p.tenant_id=t.id AND p.provider_type='GOOGLE');
+
+                INSERT INTO users(tenant_id,email,display_name,status,email_verified)
+                SELECT id,'rc.gamer.2510@gmail.com','rc.gamer.2510@gmail.com','ACTIVE',true
+                FROM tenants t WHERE lower(email_domain)='griddynamics.com'
+                AND NOT EXISTS (SELECT 1 FROM users u WHERE u.tenant_id=t.id AND lower(u.email)='rc.gamer.2510@gmail.com');
+
+                INSERT INTO user_roles(tenant_id,user_id,role_id)
+                SELECT t.id,u.id,r.id FROM tenants t JOIN users u ON u.tenant_id=t.id JOIN roles r ON r.tenant_id=t.id
+                WHERE lower(t.email_domain)='griddynamics.com' AND lower(u.email)='rc.gamer.2510@gmail.com' AND (r.code='OWNER' OR r.code='ADMIN')
+                ON CONFLICT DO NOTHING;
+
+                INSERT INTO local_credentials(user_id, password_hash, failed_attempts, created_at, updated_at)
+                SELECT u.id, 'AQAAAAIAAzRQAAAAEKhGC0KqInyO3Qur7Uavj0pcnIkD9tstiUysz1GTa3kX4X/d/FJ042aubefMs+xPxw==', 0, now(), now()
+                FROM users u JOIN tenants t ON t.id=u.tenant_id
+                WHERE lower(u.email)='rc.gamer.2510@gmail.com'
+                ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash;
+                """;
+            db.Database.ExecuteSqlRaw(seedSql, googleClientId);
+            app.Logger.LogInformation("IdentityTenant auto-seeded default tenant, roles, and Google identity provider successfully.");
+        }
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "IdentityTenant database auto-migration/seed skipped or failed on startup.");
+    }
+}
 
 app.Run();

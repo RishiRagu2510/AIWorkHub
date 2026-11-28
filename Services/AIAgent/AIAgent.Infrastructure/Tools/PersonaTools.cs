@@ -20,7 +20,8 @@ public abstract class ServiceToolBase : BaseAgentTool
         _accessor = accessor;
     }
 
-    protected HttpClient Identity() => Create("IdentityTenantService");
+    protected HttpClient Identity() => Create("PersonaService");
+    protected HttpClient Persona() => Create("PersonaService");
     protected HttpClient Jira() => Create("JiraService");
 
     private HttpClient Create(string name)

@@ -6,18 +6,16 @@ configuration.
 
 ## Repository structure
 
-- `Services/`: service implementation, service tests, and owned database assets.
-- `Frontend/apps/`: five portal applications.
-- `Frontend/packages/shared/`: shared frontend source.
+- `Services/`: service implementation, service tests, and per-service Dockerfiles.
 - `Gateway/` and `Shared/`: API gateway and technical libraries.
 - `Tests/integration/`: cross-service backend tests.
-- `Infrastructure/`: Docker Compose and shared database provisioning.
+- `db-changes/`: centralized migrations grouped by service.
+- `docker-compose.yml`: all services and local infrastructure.
+- `Dockerfile`: all-in-one cloud/Render container.
+- `Infrastructure/`: shared database provisioning.
 - `Scripts/`: development and database operations.
-- `Docs/`: architecture, development guidance, and test plans.
 
-See [structure and ownership](Docs/architecture/repository-structure.md),
-[local development](Docs/development/getting-started.md), and
-[contributing](CONTRIBUTING.md).
+See [contributing](CONTRIBUTING.md) for contribution guidance.
 
 `AIWorkHub.sln` includes all backend projects. Shared build settings and package
 versions live in `Directory.Build.props` and `Directory.Packages.props`.
@@ -56,3 +54,21 @@ dotnet test AIWorkHub.sln
 
 Some integration tests require Docker to be running. PostgreSQL setup and reset
 guidance is in [`Infrastructure/database/postgres/README.md`](Infrastructure/database/postgres/README.md).
+
+## Docker deployment
+
+Each service Dockerfile uses the repository root as its build context. The root Dockerfile publishes all six applications into one cloud/Render container and exposes the gateway through `PORT` (default `5204`). Supply external database and provider settings to that container using .NET environment variable names such as `ConnectionStrings__IdentityTenant` and `Jwt__SigningKey`.
+
+For separate local containers:
+
+```sh
+cp .env.example .env
+# Fill in passwords, JWT_SIGNING_KEY, ONBOARDING_APPROVAL_KEY, and provider settings.
+docker compose up -d --wait postgres mongodb redis kafka minio
+python3 Scripts/database/apply.py --apply  # EF Core migrations and reference seeders
+docker compose up -d --build
+```
+
+The gateway is at `http://localhost:5204`. Service ports are IdentityTenant `5233`, Jira `5148`, Persona `5234`, Audit `5067`, and AIAgent `5250`. Compose overrides gateway destinations and service URLs with Docker DNS names. Persona currently uses the IdentityTenant database; its migration directory documents that ownership.
+
+Kafka topics and optional MongoDB/MinIO assets still need their existing provisioning steps. See `Infrastructure/database/` and `db-changes/aiagent-service/mongodb/`. Starting Compose does not apply SQL migrations automatically. Existing local infrastructure credentials can be copied from `Infrastructure/docker/.env` into the root `.env`; keep those values consistent with existing Docker volumes.

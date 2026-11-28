@@ -11,6 +11,10 @@ public sealed class LocalCredentialConfiguration : IEntityTypeConfiguration<Loca
         b.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(512);
         b.Property(x => x.FailedAttempts).HasColumnName("failed_attempts");
         b.Property(x => x.LockedUntil).HasColumnName("locked_until");
+        b.Property(x => x.IsTemporary).HasColumnName("is_temporary").HasDefaultValue(false);
+        b.Property(x => x.MustChangePassword).HasColumnName("must_change_password").HasDefaultValue(false);
+        b.Property(x => x.PasswordExpiresAt).HasColumnName("password_expires_at");
+        b.Property(x => x.TempPasswordIssuedAt).HasColumnName("temp_password_issued_at");
         b.Property(x => x.CreatedAt).HasColumnName("created_at");
         b.Property(x => x.UpdatedAt).HasColumnName("updated_at");
         b.HasOne<User>().WithOne().HasForeignKey<LocalCredential>(x => x.UserId).OnDelete(DeleteBehavior.Cascade);

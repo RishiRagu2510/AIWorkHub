@@ -25,7 +25,15 @@ builder.Services.AddHttpClient("JiraService", client =>
 
 builder.Services.AddHttpClient("IdentityTenantService", client =>
 {
-    var baseUri = builder.Configuration["Services:IdentityTenantUrl"] ?? "http://localhost:5233";
+    var baseUri = builder.Configuration["Services:PersonaUrl"] 
+               ?? builder.Configuration["Services:IdentityTenantUrl"] 
+               ?? "http://localhost:5234";
+    client.BaseAddress = new Uri(baseUri);
+});
+
+builder.Services.AddHttpClient("PersonaService", client =>
+{
+    var baseUri = builder.Configuration["Services:PersonaUrl"] ?? "http://localhost:5234";
     client.BaseAddress = new Uri(baseUri);
 });
 

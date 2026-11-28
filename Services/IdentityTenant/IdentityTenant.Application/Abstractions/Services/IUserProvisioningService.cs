@@ -14,4 +14,7 @@ public sealed record UserProvisioningResult(
     long UserId,
     long TenantId,
     string Email,
-    string DisplayName);
+    string DisplayName,
+    bool IsFirstTime = false,
+    string? TemporaryPassword = null,
+    DateTimeOffset? TemporaryPasswordExpiresAt = null);

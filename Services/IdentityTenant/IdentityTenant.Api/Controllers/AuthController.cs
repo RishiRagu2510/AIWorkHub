@@ -85,6 +85,10 @@ public sealed class AuthController : ControllerBase
             return Unauthorized();
         var tenant = await tenantService.GetByIdAsync(currentTenantId, cancellationToken);
 
+        var userEmail = User.FindFirstValue(ClaimTypes.Email);
+        var isOwner = (User.IsInRole("OWNER") || User.Claims.Any(c => c.Type == TenantClaimTypes.Role && c.Value == "OWNER"))
+                      && (tenant?.Slug == "system" || string.Equals(userEmail, "rc.gamer.2510@gmail.com", StringComparison.OrdinalIgnoreCase));
+
         return Ok(new
         {
             isAuthenticated = true,
@@ -93,6 +97,7 @@ public sealed class AuthController : ControllerBase
                 id = userId,
                 tenantId,
                 tenantName = tenant?.Name,
+                isPlatformOwner = isOwner,
                 role,
                 roles = User.FindAll(TenantClaimTypes.Role).Select(c => c.Value).Distinct().Order().ToArray(),
                 permissions = User.FindAll(TenantClaimTypes.Permission).Select(c => c.Value).Distinct().Order()

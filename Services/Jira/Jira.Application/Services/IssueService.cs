@@ -68,21 +68,25 @@ public sealed class IssueService : IIssueService
                 nameof(request));
         }
 
-        if (request.ProjectId <= 0)
+        Project? project = null;
+        if (request.ProjectId > 0)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(request.ProjectId));
-        }
-
-        var project =
-            await _projectRepository.GetByIdAsync(
+            project = await _projectRepository.GetByIdAsync(
                 tenantId,
                 request.ProjectId,
                 cancellationToken);
+        }
 
         if (project is null)
         {
-            throw new ResourceNotFoundException();
+            var tenantProjects = await _projectRepository.GetAllAsync(tenantId, cancellationToken);
+            project = tenantProjects.FirstOrDefault();
+            if (project is null)
+            {
+                project = new Project(tenantId, "GEN", "General", "Default organization project", Jira.Domain.Enums.ProjectType.Software, reporterUserId);
+                await _projectRepository.AddAsync(project, cancellationToken);
+                await _issueRepository.SaveChangesAsync(cancellationToken);
+            }
         }
 
         if (!Enum.TryParse<IssueType>(
@@ -119,14 +123,14 @@ public sealed class IssueService : IIssueService
         await _unitOfWork.ExecuteInTransactionAsync(
             async transactionCancellationToken =>
             {
-                await _issueRepository.ValidateParentAsync(tenantId, request.ProjectId, 0, request.ParentIssueId, transactionCancellationToken, issueType);
-                await _workflow.ValidateAsync(tenantId, request.ProjectId, null, request.StatusCode, transactionCancellationToken);
+                await _issueRepository.ValidateParentAsync(tenantId, project.Id, 0, request.ParentIssueId, transactionCancellationToken, issueType);
+                await _workflow.ValidateAsync(tenantId, project.Id, null, request.StatusCode, transactionCancellationToken);
                 var temporaryIssueKey =
                     $"TEMP-{Guid.NewGuid():N}";
 
                 issue = new Issue(
                     tenantId: tenantId,
-                    projectId: request.ProjectId,
+                    projectId: project.Id,
                     issueType: issueType,
                     issueKey: temporaryIssueKey,
                     summary: request.Summary,

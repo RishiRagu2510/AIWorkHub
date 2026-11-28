@@ -1,6 +1,6 @@
 # Contributing
 
-See [repository structure](Docs/architecture/repository-structure.md) for placement and ownership boundaries and [development](Docs/development/getting-started.md) for commands.
+See [README](README.md) for repository layout, build commands, and Docker setup.
 
 Keep each change focused. Include its behavior, validation results, and deployment or migration requirements in the pull request. Request review from maintainers of the affected services. Repository administrators should configure CODEOWNERS with real organization teams and branch protection when those teams are assigned.
 
