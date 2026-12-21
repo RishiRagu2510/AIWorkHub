@@ -1,3 +1,5 @@
+using OperationalHealth;
+using TrustedForwarding;
 using Microsoft.AspNetCore.HttpOverrides;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestHeadersTotalSize = 64 * 1024);
@@ -22,7 +24,10 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
         "https://chronos-85fe8.web.app",
         "https://chronos-85fe8.firebaseapp.com",
         "https://persona-85fe8.web.app",
+        "https://employee-85fe8.web.app",
         "https://persona-85fe8.firebaseapp.com",
+        "https://talentdemand-85fe8.web.app",
+        "https://talentdemand-85fe8.firebaseapp.com",
         "https://landing-85fe8.web.app",
         "https://landing-85fe8.firebaseapp.com",
         "http://localhost:5171",
@@ -30,11 +35,19 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
         "http://localhost:5173",
         "http://localhost:5174",
         "http://localhost:5175",
+        "http://localhost:5176",
         "https://localhost:5171",
         "https://localhost:5172",
         "https://localhost:5173",
         "https://localhost:5174",
-        "https://localhost:5175"
+        "https://localhost:5175",
+        "https://localhost:5176",
+        "http://127.0.0.1:5171",
+        "http://127.0.0.1:5172",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+        "http://127.0.0.1:5175",
+        "http://127.0.0.1:5176"
     };
     foreach (var o in extraOrigins) staticOrigins.Add(o);
 
@@ -60,17 +73,29 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
     });
 });
 
-builder.Services.Configure<ForwardedHeadersOptions>(options => {
-    options.ForwardedHeaders = ForwardedHeaders.All;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-});
+builder.Services.AddTrustedForwarding(builder.Configuration);
 builder.Services
     .AddReverseProxy()
     .LoadFromConfig(
         builder.Configuration.GetSection("ReverseProxy"));
 
+builder.Services.AddHttpClient("readiness", client => client.Timeout = TimeSpan.FromSeconds(2));
 var app = builder.Build();
+app.UseOperationalHealth(async (context, ct) =>
+{
+    var client = context.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient("readiness");
+    var destinations = app.Configuration.GetSection("ReverseProxy:Clusters").GetChildren()
+        .SelectMany(cluster => cluster.GetSection("Destinations").GetChildren())
+        .Select(destination => destination["Address"]).ToArray();
+    if (destinations.Length == 0) return false;
+    var results = await Task.WhenAll(destinations.Select(async address =>
+    {
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var uri)) return false;
+        using var response = await client.GetAsync(new Uri(uri, "/health/ready"), ct);
+        return response.IsSuccessStatusCode;
+    }));
+    return results.All(healthy => healthy);
+});
 app.UseForwardedHeaders();
 app.UseCors();
 
