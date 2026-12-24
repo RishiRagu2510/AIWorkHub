@@ -1,6 +1,7 @@
 services:
   - type: web
     name: aiworkhub-gateway
+    plan: free
     runtime: docker
     dockerfilePath: ./Gateway/Gateway.Api/Dockerfile
     dockerContext: .
@@ -8,8 +9,9 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
 
-  - type: pserv
+  - type: web
     name: aiworkhub-identity
+    plan: free
     runtime: docker
     dockerfilePath: ./Services/IdentityTenant/IdentityTenant.Api/Dockerfile
     dockerContext: .
@@ -19,8 +21,9 @@ services:
       - key: ConnectionStrings__DefaultConnection
         sync: false
 
-  - type: pserv
+  - type: web
     name: aiworkhub-jira
+    plan: free
     runtime: docker
     dockerfilePath: ./Services/Jira/Jira.Api/Dockerfile
     dockerContext: .
@@ -30,8 +33,9 @@ services:
       - key: ConnectionStrings__DefaultConnection
         sync: false
 
-  - type: pserv
+  - type: web
     name: aiworkhub-aiagent
+    plan: free
     runtime: docker
     dockerfilePath: ./Services/AIAgent/AIAgent.Api/Dockerfile
     dockerContext: .
@@ -41,8 +45,9 @@ services:
       - key: ConnectionStrings__DefaultConnection
         sync: false
 
-  - type: pserv
+  - type: web
     name: aiworkhub-persona
+    plan: free
     runtime: docker
     dockerfilePath: ./Services/Persona/Persona.Api/Dockerfile
     dockerContext: .
@@ -52,8 +57,9 @@ services:
       - key: ConnectionStrings__DefaultConnection
         sync: false
 
-  - type: pserv
+  - type: web
     name: aiworkhub-recruitment
+    plan: free
     runtime: docker
     dockerfilePath: ./Services/Recruitment/Recruitment.Api/Dockerfile
     dockerContext: .
@@ -63,8 +69,9 @@ services:
       - key: ConnectionStrings__DefaultConnection
         sync: false
 
-  - type: pserv
+  - type: web
     name: aiworkhub-audit
+    plan: free
     runtime: docker
     dockerfilePath: ./Services/Audit/Audit.Api/Dockerfile
     dockerContext: .
