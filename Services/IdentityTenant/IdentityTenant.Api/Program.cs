@@ -62,7 +62,7 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-Google-CSRF";
     options.Cookie.Name = "AIWorkHub.GoogleCsrf";
     options.Cookie.SameSite = SameSiteMode.None;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.HttpOnly = true;
 
     var domain = builder.Configuration["Authentication:CookieDomain"]
@@ -221,7 +221,15 @@ builder.Services.AddAiWorkHubKafka(builder.Configuration);
 builder.Services.AddScoped<IdentityTenant.Infrastructure.Messaging.CandidateHiredProcessor>();
 builder.Services.AddHostedService<IdentityTenant.Infrastructure.Messaging.CandidateHiredConsumer>();
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+app.UseForwardedHeaders();
 app.UseOperationalHealth(async (context, ct) =>
 {
     var db = context.RequestServices.GetRequiredService<IdentityTenantDbContext>();
