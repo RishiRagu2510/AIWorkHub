@@ -62,7 +62,7 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-Google-CSRF";
     options.Cookie.Name = "AIWorkHub.GoogleCsrf";
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.Cookie.HttpOnly = true;
 
     var domain = builder.Configuration["Authentication:CookieDomain"]
