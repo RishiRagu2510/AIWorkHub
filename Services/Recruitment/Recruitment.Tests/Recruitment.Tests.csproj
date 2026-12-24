@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <None Include="../../../db-changes/identity-service/029_candidate_hired_inbox.sql" Link="029_candidate_hired_inbox.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../db-changes/recruitment-service/*.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Recruitment.Api\Recruitment.Api.csproj" />
+    <ProjectReference Include="..\Recruitment.Application\Recruitment.Application.csproj" />
+    <ProjectReference Include="..\Recruitment.Domain\Recruitment.Domain.csproj" />
+    <ProjectReference Include="..\Recruitment.Infrastructure\Recruitment.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

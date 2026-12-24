@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="StackExchange.Redis" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Recruitment.Application\Recruitment.Application.csproj" />
+    <ProjectReference Include="..\Recruitment.Infrastructure\Recruitment.Infrastructure.csproj" />
+    <ProjectReference Include="..\Recruitment.Contracts\Recruitment.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\Shared\TenantContext\TenantContext.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Authorization\Authorization.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Authentication\Authentication.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Messaging\Kafka\Kafka.csproj" />
+    <ProjectReference Include="..\..\IdentityTenant\IdentityTenant.Contracts\IdentityTenant.Contracts.csproj" />
+  </ItemGroup>
+
+<ItemGroup><Compile Include="../../../Shared/Hosting/OperationalHealth.cs" Link="Hosting/OperationalHealth.cs" /></ItemGroup>
+</Project>
