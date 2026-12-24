@@ -2,6 +2,7 @@ services:
   - type: web
     name: aiworkhub-gateway
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Gateway/ApiGateway/Dockerfile
     dockerContext: .
@@ -26,6 +27,7 @@ services:
   - type: web
     name: aiworkhub-identity
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Services/IdentityTenant/Dockerfile
     dockerContext: .
@@ -58,6 +60,7 @@ services:
   - type: web
     name: aiworkhub-jira
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Services/Jira/Dockerfile
     dockerContext: .
@@ -90,6 +93,7 @@ services:
   - type: web
     name: aiworkhub-aiagent
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Services/AIAgent/Dockerfile
     dockerContext: .
@@ -122,6 +126,7 @@ services:
   - type: web
     name: aiworkhub-persona
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Services/Persona/Dockerfile
     dockerContext: .
@@ -154,6 +159,7 @@ services:
   - type: web
     name: aiworkhub-recruitment
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Services/Recruitment/Dockerfile
     dockerContext: .
@@ -186,6 +192,7 @@ services:
   - type: web
     name: aiworkhub-audit
     plan: free
+    region: singapore
     runtime: docker
     dockerfilePath: ./Services/Audit/Dockerfile
     dockerContext: .
