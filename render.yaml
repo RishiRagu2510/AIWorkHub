@@ -8,6 +8,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
@@ -30,6 +32,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
@@ -60,6 +64,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
@@ -90,6 +96,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
@@ -120,6 +128,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
@@ -150,6 +160,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
@@ -180,6 +192,8 @@ services:
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
+      - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+        value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
         value: https://aiworkhub-identity.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
