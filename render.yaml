@@ -12,17 +12,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
 
   - type: web
     name: aiworkhub-identity
@@ -37,17 +37,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
@@ -70,17 +70,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
@@ -103,17 +103,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
@@ -136,17 +136,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
@@ -169,17 +169,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
@@ -202,17 +202,17 @@ services:
       - key: ASPNETCORE_FORWARDEDHEADERS_ENABLED
         value: "true"
       - key: ReverseProxy__Clusters__identity-cluster__Destinations__identity-api__Address
-        value: https://aiworkhub-identity.onrender.com/
+        value: https://aiworkhub-identity-lglb.onrender.com/
       - key: ReverseProxy__Clusters__jira-cluster__Destinations__jira-api__Address
-        value: https://aiworkhub-jira.onrender.com/
+        value: https://aiworkhub-jira-lglb.onrender.com/
       - key: ReverseProxy__Clusters__aiagent-cluster__Destinations__aiagent-api__Address
-        value: https://aiworkhub-aiagent.onrender.com/
+        value: https://aiworkhub-aiagent-lglb.onrender.com/
       - key: ReverseProxy__Clusters__persona-cluster__Destinations__persona-api__Address
-        value: https://aiworkhub-persona.onrender.com/
+        value: https://aiworkhub-persona-lglb.onrender.com/
       - key: ReverseProxy__Clusters__recruitment-cluster__Destinations__recruitment-api__Address
-        value: https://aiworkhub-recruitment.onrender.com/
+        value: https://aiworkhub-recruitment-lglb.onrender.com/
       - key: ReverseProxy__Clusters__audit-cluster__Destinations__audit-api__Address
-        value: https://aiworkhub-audit.onrender.com/
+        value: https://aiworkhub-audit-lglb.onrender.com/
       - key: ConnectionStrings__DefaultConnection
         sync: false
       - key: Jwt__Issuer
