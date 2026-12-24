@@ -36,6 +36,7 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
         "http://localhost:5174",
         "http://localhost:5175",
         "http://localhost:5176",
+        "http://localhost:5178",
         "https://localhost:5171",
         "https://localhost:5172",
         "https://localhost:5173",
@@ -74,10 +75,13 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
 });
 
 builder.Services.AddTrustedForwarding(builder.Configuration);
+using Yarp.ReverseProxy.Transforms;
+
 builder.Services
     .AddReverseProxy()
     .LoadFromConfig(
-        builder.Configuration.GetSection("ReverseProxy"));
+        builder.Configuration.GetSection("ReverseProxy"))
+    .AddTransforms(t => t.AddOriginalHost(false));
 
 builder.Services.AddHttpClient("readiness", client => client.Timeout = TimeSpan.FromSeconds(2));
 var app = builder.Build();
