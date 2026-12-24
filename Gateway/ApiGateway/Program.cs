@@ -1,3 +1,4 @@
+using Yarp.ReverseProxy.Transforms;
 using OperationalHealth;
 using TrustedForwarding;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -75,8 +76,6 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
 });
 
 builder.Services.AddTrustedForwarding(builder.Configuration);
-using Yarp.ReverseProxy.Transforms;
-
 builder.Services
     .AddReverseProxy()
     .LoadFromConfig(
