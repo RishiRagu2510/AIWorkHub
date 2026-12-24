@@ -30,7 +30,7 @@ public static class TenantAccessRequests
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     
-    public static readonly string[] Portals = ["workspace", "employee", "timesheet", "hub"];
+    public static readonly string[] Portals = ["workspace", "employee", "timesheet", "talentdemand", "hub"];
 
     public static List<AccessRequest> Read(IDictionary<string, object?>? settings)
     {
@@ -59,6 +59,8 @@ public static class TenantAccessRequests
         (PortalKind, "workspace") => "GridHub",
         (PortalKind, "employee") => "Persona",
         (PortalKind, "timesheet") => "Chronos",
+        (PortalKind, "talentdemand") => "TalentGrid",
+        (PortalKind, "talentgrid") => "TalentGrid",
         (FeatureKind, "athenna") => "the Athenna AI chat",
         _ => name,
     };

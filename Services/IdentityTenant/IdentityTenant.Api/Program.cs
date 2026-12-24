@@ -1,3 +1,5 @@
+using OperationalHealth;
+using TrustedForwarding;
 using System.Net;
 using System.Threading.RateLimiting;
 using Authentication;
@@ -38,19 +40,8 @@ builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210000
 builder.Services.AddScoped<IPasswordHasher<LocalCredential>,
     PasswordHasher<LocalCredential>>();
 builder.Services.AddScoped<IdentityTenant.Application.Abstractions.Services.IPasswordHashingService, IdentityTenant.Infrastructure.Services.PasswordHashingService>();
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = 429;
-    options.AddPolicy("password-auth", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
-            { PermitLimit = builder.Environment.IsDevelopment() ? 200 : 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-});
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders = ForwardedHeaders.All;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
-});
+builder.Services.AddPasswordRateLimiting(builder.Environment.IsDevelopment());
+builder.Services.AddTrustedForwarding(builder.Configuration);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOptions<LoginSessionOptions>()
     .Bind(builder.Configuration.GetSection("Authentication:Session"))
@@ -70,8 +61,8 @@ builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-Google-CSRF";
     options.Cookie.Name = "AIWorkHub.GoogleCsrf";
-    options.Cookie.SameSite = SameSiteMode.None;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
     options.Cookie.HttpOnly = true;
 
     var domain = builder.Configuration["Authentication:CookieDomain"]
@@ -80,7 +71,10 @@ builder.Services.AddAntiforgery(options =>
     {
         options.Cookie.Domain = domain;
     }
-    options.Cookie.Extensions.Add("Partitioned");
+    if (!builder.Environment.IsDevelopment())
+    {
+        options.Cookie.Extensions.Add("Partitioned");
+    }
 });
 builder.Services.AddSingleton<IGoogleCredentialValidator,
     GoogleCredentialValidator>();
@@ -224,8 +218,17 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<InvitationService>();
 builder.Services.AddScoped<TimesheetApproverService>();
 builder.Services.AddAiWorkHubKafka(builder.Configuration);
+builder.Services.AddScoped<IdentityTenant.Infrastructure.Messaging.CandidateHiredProcessor>();
+builder.Services.AddHostedService<IdentityTenant.Infrastructure.Messaging.CandidateHiredConsumer>();
 
 var app = builder.Build();
+app.UseOperationalHealth(async (context, ct) =>
+{
+    var db = context.RequestServices.GetRequiredService<IdentityTenantDbContext>();
+    if (!await db.Database.CanConnectAsync(ct)) return false;
+    await db.Database.ExecuteSqlRawAsync("SELECT event_id FROM candidate_hired_inbox LIMIT 0", ct);
+    return true;
+});
 
 app.UseForwardedHeaders();
 app.UseHttpsRedirection();

@@ -50,7 +50,7 @@ public sealed class AuthController : ControllerBase
         var portalOrigins = _configuration.GetSection("Frontend:PortalOrigins").Get<string[]>() ?? [];
         var localPortal = _environment.IsDevelopment() && Request.Scheme == "http" &&
                           Request.Host.Host is "localhost" or "127.0.0.1" &&
-                          Request.Host.Port is 5171 or 5173 or 5174 or 5175;
+                          Request.Host.Port is 5171 or 5173 or 5174 or 5175 or 5176;
         if (localPortal || portalOrigins.Any(origin =>
                 string.Equals(origin.TrimEnd('/'), requestOrigin, StringComparison.OrdinalIgnoreCase)))
             frontendUri = new Uri(requestOrigin);

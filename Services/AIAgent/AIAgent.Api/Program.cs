@@ -1,3 +1,4 @@
+using OperationalHealth;
 using AIAgent.Application.Interfaces;
 using AIAgent.Application.Services;
 using AIAgent.Infrastructure.Attachments;
@@ -163,6 +164,7 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+app.UseOperationalHealth((_, _) => Task.FromResult(true));
 
 if (app.Environment.IsDevelopment())
 {

@@ -23,4 +23,6 @@
         <ProjectReference Include="..\..\..\Shared\Authentication\Authentication.csproj"/>
     </ItemGroup>
 
+<ItemGroup><Compile Include="../../../Shared/Hosting/TrustedForwarding.cs" Link="Hosting/TrustedForwarding.cs" /></ItemGroup>
+<ItemGroup><Compile Include="../../../Shared/Hosting/OperationalHealth.cs" Link="Hosting/OperationalHealth.cs" /></ItemGroup>
 </Project>

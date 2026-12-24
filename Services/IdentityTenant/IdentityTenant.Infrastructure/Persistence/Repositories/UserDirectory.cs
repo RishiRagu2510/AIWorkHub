@@ -8,12 +8,12 @@ public sealed class UserDirectory(IdentityTenantDbContext db) : IUserDirectory
 {
     public async Task<AssignmentUserDto?> GetAssignmentUserAsync(long tenantId, long userId, CancellationToken ct)
     {
-        var user = await db.Users.Where(u => u.Id == userId && u.TenantId == tenantId && u.Status == UserStatus.Active).Select(u => new { u.DisplayName }).SingleOrDefaultAsync(ct);
+        var user = await db.Users.Where(u => u.Id == userId && u.TenantId == tenantId && u.Status == UserStatus.Active).Select(u => new { u.DisplayName, u.Email }).SingleOrDefaultAsync(ct);
         if (user is null) return null;
         var roles = await (from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id
             where ur.TenantId == tenantId && ur.UserId == userId && r.TenantId == tenantId
             select r.Code).ToListAsync(ct);
-        return roles.Count == 0 ? null : new(userId, tenantId, roles.Contains("ADMIN"), user.DisplayName);
+        return roles.Count == 0 ? null : new(userId, tenantId, roles.Contains("ADMIN"), user.DisplayName, user.Email);
     }
 
     public async Task<CollaborationUserDto?> GetCollaborationUserAsync(long tenantId,long userId,CancellationToken ct)

@@ -12,13 +12,17 @@ public class LlmProvider : ILlmProvider
     private readonly HttpClient _httpClient;
     private readonly ILogger<LlmProvider> _logger;
     private readonly string? _apiKey;
+    private readonly string? _connStr;
+    private readonly TenantContext.ITenantContext? _tenantContext;
     private readonly string _model;
     private readonly object? _thinking;
 
-    public LlmProvider(HttpClient httpClient, IConfiguration configuration, ILogger<LlmProvider> logger)
+    public LlmProvider(HttpClient httpClient, IConfiguration configuration, ILogger<LlmProvider> logger, TenantContext.ITenantContext? tenantContext = null)
     {
         _httpClient = httpClient;
         _logger = logger;
+        _tenantContext = tenantContext;
+        _connStr = configuration.GetConnectionString("DefaultConnection") ?? configuration.GetConnectionString("Postgres");
         _apiKey = configuration["AI:ApiKey"] ?? configuration["GEMINI_API_KEY"];
         _model = configuration["AI:Model"] ?? DefaultModel;
         var level = configuration["AI:ThinkingLevel"]?.Trim().ToLowerInvariant();
@@ -45,14 +49,71 @@ public class LlmProvider : ILlmProvider
     private const string GeminiBase = "https://generativelanguage.googleapis.com/v1beta/models/";
 
     
+    private async Task<string?> ResolveApiKeyAsync(CancellationToken ct)
+    {
+        if (_tenantContext is { IsAuthenticated: true, TenantId: > 0 } && !string.IsNullOrWhiteSpace(_connStr))
+        {
+            try
+            {
+                await using var conn = new Npgsql.NpgsqlConnection(_connStr);
+                await conn.OpenAsync(ct);
+                await using var cmd = new Npgsql.NpgsqlCommand(
+                    "SELECT \"Settings\"->>'aiApiKey' FROM identity.\"TenantSettings\" WHERE \"TenantId\" = @tid LIMIT 1",
+                    conn);
+                cmd.Parameters.AddWithValue("tid", _tenantContext.TenantId);
+                var result = await cmd.ExecuteScalarAsync(ct) as string;
+                return string.IsNullOrWhiteSpace(result) ? null : result.Trim();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Unable to connect to resolve tenant AI API key.");
+                return null;
+            }
+        }
+        return _apiKey;
+    }
+
+    private async Task RecordUsageAsync(string model, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(_connStr)) return;
+        try
+        {
+            await using var conn = new Npgsql.NpgsqlConnection(_connStr);
+            await conn.OpenAsync(ct);
+            await using var ensureCmd = new Npgsql.NpgsqlCommand(
+                @"CREATE TABLE IF NOT EXISTS public.ai_usage_logs (
+                    id BIGSERIAL PRIMARY KEY,
+                    tenant_id BIGINT NOT NULL DEFAULT 0,
+                    model TEXT NOT NULL,
+                    source TEXT NOT NULL DEFAULT 'AIWorkHub',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );",
+                conn);
+            await ensureCmd.ExecuteNonQueryAsync(ct);
+
+            await using var insertCmd = new Npgsql.NpgsqlCommand(
+                "INSERT INTO public.ai_usage_logs (tenant_id, model, source) VALUES (@tid, @model, @source);",
+                conn);
+            insertCmd.Parameters.AddWithValue("tid", _tenantContext?.TenantId ?? 0);
+            insertCmd.Parameters.AddWithValue("model", model);
+            insertCmd.Parameters.AddWithValue("source", "Athenna AI");
+            await insertCmd.ExecuteNonQueryAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Failed to record AI usage.");
+        }
+    }
+
     private async Task<HttpResponseMessage> PostGenerateAsync(string model, object body, TimeSpan timeout, CancellationToken cancellationToken, bool stream = false)
     {
         var action = stream ? "streamGenerateContent?alt=sse" : "generateContent";
+        var key = await ResolveApiKeyAsync(cancellationToken);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{GeminiBase}{Uri.EscapeDataString(model)}:{action}")
         {
             Content = JsonContent.Create(body)
         };
-        request.Headers.Add("x-goog-api-key", _apiKey);
+        request.Headers.Add("x-goog-api-key", key);
 
         
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -60,7 +121,10 @@ public class LlmProvider : ILlmProvider
         try
         {
             
-            return await _httpClient.SendAsync(request, stream ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead, limit.Token);
+            var response = await _httpClient.SendAsync(request, stream ? HttpCompletionOption.ResponseHeadersRead : HttpCompletionOption.ResponseContentRead, limit.Token);
+            if (response.IsSuccessStatusCode)
+                _ = RecordUsageAsync(model, CancellationToken.None);
+            return response;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -139,7 +203,7 @@ public class LlmProvider : ILlmProvider
     {
         var targetModel = !string.IsNullOrWhiteSpace(model) ? model.Trim() : _model;
 
-        if (string.IsNullOrWhiteSpace(_apiKey))
+        if (string.IsNullOrWhiteSpace(await ResolveApiKeyAsync(cancellationToken)))
         {
             _logger.LogWarning("No Gemini API key configured. The request will fail with a generic message.");
             return Failed("No language-model key is configured.");
@@ -214,7 +278,7 @@ public class LlmProvider : ILlmProvider
     {
         var targetModel = !string.IsNullOrWhiteSpace(model) ? model.Trim() : _model;
 
-        if (string.IsNullOrWhiteSpace(_apiKey))
+        if (string.IsNullOrWhiteSpace(await ResolveApiKeyAsync(cancellationToken)))
         {
             _logger.LogWarning("No Gemini API key configured. The request will fail with a generic message.");
             return Failed("No language-model key is configured.");
@@ -308,7 +372,7 @@ public class LlmProvider : ILlmProvider
     public async Task<string> GenerateTextAsync(string systemPrompt, string userPrompt, CancellationToken cancellationToken = default)
     {
         
-        if (string.IsNullOrWhiteSpace(_apiKey))
+        if (string.IsNullOrWhiteSpace(await ResolveApiKeyAsync(cancellationToken)))
         {
             throw new LlmUnavailableException("No language-model key is configured for the AI service.");
         }

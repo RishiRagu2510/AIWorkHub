@@ -4,6 +4,8 @@
     <ProjectReference Include="..\IdentityTenant.Application\IdentityTenant.Application.csproj" />
     <ProjectReference Include="..\IdentityTenant.Domain\IdentityTenant.Domain.csproj" />
     <ProjectReference Include="..\IdentityTenant.Contracts\IdentityTenant.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Messaging\Kafka\Kafka.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Messaging\Contracts\Messaging.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

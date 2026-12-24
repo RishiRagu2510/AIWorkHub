@@ -42,7 +42,7 @@ public static class TenantPlanSettings
                 return (null, null, "Portals must list at least one portal, or be left out to remove the restriction.");
             var unknown = requested.Where(p => !PortalLicense.IsKnown(p)).ToArray();
             if (unknown.Length > 0)
-                return (null, null, $"Unknown portal: {string.Join(", ", unknown)}. Use workspace, employee, timesheet or hub.");
+                return (null, null, $"Unknown portal: {string.Join(", ", unknown)}. Use workspace, employee, timesheet, talentdemand or hub.");
             canonicalPortals = requested.Select(p => PortalLicense.NamesFor(p)[0]).Distinct(StringComparer.OrdinalIgnoreCase).Order().ToArray();
         }
 

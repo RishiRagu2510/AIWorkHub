@@ -1,0 +1,75 @@
+services:
+  - type: web
+    name: aiworkhub-gateway
+    runtime: docker
+    dockerfilePath: ./Gateway/Gateway.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+
+  - type: pserv
+    name: aiworkhub-identity
+    runtime: docker
+    dockerfilePath: ./Services/IdentityTenant/IdentityTenant.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+
+  - type: pserv
+    name: aiworkhub-jira
+    runtime: docker
+    dockerfilePath: ./Services/Jira/Jira.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+
+  - type: pserv
+    name: aiworkhub-aiagent
+    runtime: docker
+    dockerfilePath: ./Services/AIAgent/AIAgent.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+
+  - type: pserv
+    name: aiworkhub-persona
+    runtime: docker
+    dockerfilePath: ./Services/Persona/Persona.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+
+  - type: pserv
+    name: aiworkhub-recruitment
+    runtime: docker
+    dockerfilePath: ./Services/Recruitment/Recruitment.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+
+  - type: pserv
+    name: aiworkhub-audit
+    runtime: docker
+    dockerfilePath: ./Services/Audit/Audit.Api/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false

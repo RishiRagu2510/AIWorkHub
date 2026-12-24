@@ -2,7 +2,7 @@ namespace IdentityTenant.Application.Abstractions.Persistence;
 
 public sealed record DeveloperDto(long Id, long TenantId, string Email, string DisplayName);
 public sealed record DeveloperPage(IReadOnlyList<DeveloperDto> Items, int TotalCount, int Page, int PageSize);
-public sealed record AssignmentUserDto(long Id, long TenantId, bool IsAdmin, string? DisplayName = null);
+public sealed record AssignmentUserDto(long Id, long TenantId, bool IsAdmin, string? DisplayName = null, string? Email = null);
 public sealed record CollaborationUserDto(long Id,long TenantId,string[] Roles);
 public interface IUserDirectory
 {

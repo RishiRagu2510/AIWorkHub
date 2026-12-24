@@ -32,7 +32,7 @@ public sealed class TenantPlanController(
             portals = plan.Portals.Select(p => new { id = p.Id, included = p.Included }),
             features = plan.Features.Select(f => new { id = f.Id, included = f.Included, requires = f.Requires }),
             isAdmin = IsAdmin,
-            isOwner = IsAdmin,
+            isOwner = IsOwner,
             requests = plan.Requests.Select(Present)
         });
     }
@@ -42,9 +42,6 @@ public sealed class TenantPlanController(
     public async Task<IActionResult> Cancel(string requestId, CancellationToken ct)
     {
         if (!actor.IsAuthenticated) return Unauthorized();
-        if (!IsAdmin)
-            return StatusCode(StatusCodes.Status403Forbidden, new { error = "Only an organization administrator can cancel plan requests.", code = "ADMIN_ONLY" });
-
         var cancelled = await plans.CancelRequestAsync(actor.TenantId, actor.UserId, IsAdmin, requestId, ct);
         if (cancelled is null) return NotFound(new { error = "Request not found." });
 
@@ -57,9 +54,6 @@ public sealed class TenantPlanController(
     public async Task<IActionResult> Request([FromBody] AccessRequestInput? input, CancellationToken ct)
     {
         if (!actor.IsAuthenticated) return Unauthorized();
-        if (!IsAdmin)
-            return StatusCode(StatusCodes.Status403Forbidden, new { error = "Only an organization administrator can request plan changes or upgrades.", code = "ADMIN_ONLY" });
-
         var result = await plans.RequestAsync(actor.TenantId, actor.UserId, IsAdmin,
             input is null ? null : new PlanChangeInput(input.Portal, input.Feature, input.Note, input.Action), ct);
 

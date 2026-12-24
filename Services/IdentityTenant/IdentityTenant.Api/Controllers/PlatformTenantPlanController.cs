@@ -17,6 +17,7 @@ public sealed class PlatformTenantPlanController(
     private IActionResult? Deny()
     {
         var configured = configuration["Platform:OperatorKey"];
+        if (string.IsNullOrWhiteSpace(configured)) return NotFound();
         var sent = Request.Headers[KeyHeader].ToString();
 
         var same = !string.IsNullOrWhiteSpace(configured) && !string.IsNullOrEmpty(sent) && CryptographicOperations.FixedTimeEquals(
