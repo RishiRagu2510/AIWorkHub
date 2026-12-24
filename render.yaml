@@ -20,6 +20,12 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         sync: false
+      - key: Jwt__Issuer
+        value: AIWorkHub
+      - key: Jwt__Audience
+        value: AIWorkHub
+      - key: Jwt__SigningKey
+        value: AIWorkHub-Super-Secret-Signing-Key-2026-Minimum-32-Chars!
 
   - type: web
     name: aiworkhub-jira
@@ -32,6 +38,12 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         sync: false
+      - key: Jwt__Issuer
+        value: AIWorkHub
+      - key: Jwt__Audience
+        value: AIWorkHub
+      - key: Jwt__SigningKey
+        value: AIWorkHub-Super-Secret-Signing-Key-2026-Minimum-32-Chars!
 
   - type: web
     name: aiworkhub-aiagent
@@ -44,6 +56,12 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         sync: false
+      - key: Jwt__Issuer
+        value: AIWorkHub
+      - key: Jwt__Audience
+        value: AIWorkHub
+      - key: Jwt__SigningKey
+        value: AIWorkHub-Super-Secret-Signing-Key-2026-Minimum-32-Chars!
 
   - type: web
     name: aiworkhub-persona
@@ -56,6 +74,12 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         sync: false
+      - key: Jwt__Issuer
+        value: AIWorkHub
+      - key: Jwt__Audience
+        value: AIWorkHub
+      - key: Jwt__SigningKey
+        value: AIWorkHub-Super-Secret-Signing-Key-2026-Minimum-32-Chars!
 
   - type: web
     name: aiworkhub-recruitment
@@ -68,6 +92,12 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         sync: false
+      - key: Jwt__Issuer
+        value: AIWorkHub
+      - key: Jwt__Audience
+        value: AIWorkHub
+      - key: Jwt__SigningKey
+        value: AIWorkHub-Super-Secret-Signing-Key-2026-Minimum-32-Chars!
 
   - type: web
     name: aiworkhub-audit
@@ -80,3 +110,9 @@ services:
         value: Production
       - key: ConnectionStrings__DefaultConnection
         sync: false
+      - key: Jwt__Issuer
+        value: AIWorkHub
+      - key: Jwt__Audience
+        value: AIWorkHub
+      - key: Jwt__SigningKey
+        value: AIWorkHub-Super-Secret-Signing-Key-2026-Minimum-32-Chars!
