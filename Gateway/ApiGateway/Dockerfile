@@ -9,6 +9,7 @@ COPY Directory.Build.props Directory.Packages.props global.json ./
 
 # Copy gateway source code
 COPY Gateway/ApiGateway/ Gateway/ApiGateway/
+COPY Shared/Hosting/ Shared/Hosting/
 
 # Publish ApiGateway
 RUN dotnet publish Gateway/ApiGateway/ApiGateway.csproj -c Release -o /app/publish
